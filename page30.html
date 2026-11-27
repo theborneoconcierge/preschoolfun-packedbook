@@ -140,6 +140,31 @@
     let selected = null;
     let messageTimer;
     let audioContext;
+    const feedbackSounds = {
+      correct: [
+        new Audio('Letter%20Detective%20Correct%201.mp3'),
+        new Audio('Letter%20Detective%20Correct%202.mp3'),
+        new Audio('Letter%20Detective%20Correct%203.mp3')
+      ],
+      wrong: [
+        new Audio('Letter%20Detective%20Wrong%201.mp3'),
+        new Audio('Letter%20Detective%20Wrong%202.mp3'),
+        new Audio('Letter%20Detective%20Wrong%203.mp3')
+      ]
+    };
+    const lastFeedbackSound = { correct: -1, wrong: -1 };
+    Object.values(feedbackSounds).flat().forEach(sound => { sound.preload = 'auto'; });
+    function playFeedbackSound(category) {
+      const sounds = feedbackSounds[category];
+      let index = Math.floor(Math.random() * sounds.length);
+      if (sounds.length > 1 && index === lastFeedbackSound[category]) {
+        index = (index + 1 + Math.floor(Math.random() * (sounds.length - 1))) % sounds.length;
+      }
+      lastFeedbackSound[category] = index;
+      const sound = sounds[index];
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
     function show(text, kind) {
       message.textContent = text;
       message.className = `message show ${kind || ''}`;
@@ -197,12 +222,12 @@
         show(`That's right! ${selected} is for ${name}!`, 'good');
         button.classList.add('correct');
         setTimeout(() => button.classList.remove('correct'), 1100);
-        tone([523.25, 659.25, 783.99], .12);
+        playFeedbackSound('correct');
         selected = null;
         letters.forEach(item => item.classList.remove('selected'));
       } else {
         show(selected === 'K' && button.dataset.match === 'E' ? 'Good try! Find the picture that starts with K.' : 'Try again! Keep your letter and look for its picture.', 'try');
-        tone([330, 294], .18, 'triangle');
+        playFeedbackSound('wrong');
       }
     }));
     musicToggle.addEventListener('click', () => {
