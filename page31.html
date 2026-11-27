@@ -37,16 +37,13 @@
       background: radial-gradient(circle, #bdf5ff 0 57%, #ffffff 60% 62%, #73dfff 65% 68%, #e7fbff 70% 72%, transparent 75%);
       animation: bubble-pop .72s cubic-bezier(.2,.7,.2,1) both;
     }
+    .bubble-status.pop::after { animation: tick-pop-away .72s ease-in both; }
     @keyframes bubble-pop { 18% { opacity: 1; transform: scale(1.08); } 48% { opacity: 1; transform: scale(1.16); } 100% { opacity: 0; transform: scale(.08); } }
+    @keyframes tick-pop-away { 0%, 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.08); } }
     .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
     .celebration.show { opacity: 1; }
-    .celebration-message {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.7);
-      padding: .45em .8em; border: 4px solid white; border-radius: 1em; background: #fff3a8;
-      color: #70449b; box-shadow: 0 8px 24px #1f4d7a70; font: 1000 clamp(26px, 6vw, 68px)/1.1 "Trebuchet MS", system-ui, sans-serif;
-      opacity: 0; transition: transform .45s cubic-bezier(.2,1.5,.4,1), opacity .2s;
-    }
-    .celebration.show .celebration-message { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    .celebration canvas { display: block; width: 100%; height: 100%; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -62,13 +59,13 @@
       <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
     </figure>
   </main>
-  <a class="home-button" href="early-literacy-adventure-map.html" aria-label="Home: Afri’s ocean map" title="Afri’s ocean map">
+  <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home">
     <img src="assets/home-button.png" alt="" width="512" height="512" decoding="async">
   </a>
   <div class="celebration" id="celebration" aria-hidden="true">
-    <canvas id="fireworks"></canvas>
-    <div class="celebration-message">Amazing! 🎉</div>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
   </div>
+  <div id="game-status" class="sr-only" role="status" aria-live="polite"></div>
   <audio id="pop-sound" src="BubblePop.mp3" preload="auto"></audio>
   <audio id="wrong-sound-1" src="Letter Detective Wrong 1.mp3" preload="auto"></audio>
   <audio id="wrong-sound-2" src="Letter Detective Wrong 2.mp3" preload="auto"></audio>
@@ -83,6 +80,7 @@
       const canvas = document.getElementById('fireworks');
       const popSound = document.getElementById('pop-sound');
       const wrongSounds = [1, 2, 3].map(index => document.getElementById(`wrong-sound-${index}`));
+      const gameStatus = document.getElementById('game-status');
       const ctx = canvas.getContext('2d');
       const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
       const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
@@ -113,6 +111,9 @@
       let animationFrame = 0;
       let celebrationTimer;
       let roundFinished = false;
+      let audioContext;
+      let audioUnlocked = false;
+      const fireworkTimers = [];
       const bubbles = [];
 
       rounds.forEach((round, bubbleIndex) => {
@@ -137,12 +138,28 @@
       });
 
       function playPop() {
+        unlockGameAudio();
         try { popSound.currentTime = 0; popSound.volume = .4; popSound.play().catch(() => {}); } catch (_) {}
       }
       function playWrong() {
+        unlockGameAudio();
         const sound = wrongSounds[Math.floor(Math.random() * wrongSounds.length)];
         try { sound.currentTime = 0; sound.volume = .55; sound.play().catch(() => {}); } catch (_) {}
       }
+      function unlockGameAudio() {
+        try {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          if (!Audio) return null;
+          audioContext ||= new Audio();
+          audioUnlocked = audioContext.state === 'running';
+          if (!audioUnlocked && audioContext.state === 'suspended') {
+            audioContext.resume().then(() => { audioUnlocked = audioContext.state === 'running'; }).catch(() => {});
+          }
+          return audioContext;
+        } catch (_) { return null; }
+      }
+      document.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
+      document.addEventListener('keydown', unlockGameAudio, { once: true });
       function choose(button, target) {
         const bubble = Number(button.dataset.bubble);
         if (completed.has(bubble)) return;
@@ -163,16 +180,19 @@
 
       function layoutTargets() {
         const rect = art.getBoundingClientRect();
+        if (!art.naturalWidth || !art.naturalHeight || !rect.width || !rect.height) return;
         const isLandscapeArt = art.naturalWidth > art.naturalHeight;
         const base = isLandscapeArt ? rounds : portrait;
         const baseWidth = isLandscapeArt ? 1280 : 569;
         const baseHeight = isLandscapeArt ? 550 : 1280;
-        if (!rect.width || !rect.height) return;
         const bounds = stage.getBoundingClientRect();
-        overlay.style.left = `${rect.left - bounds.left}px`;
-        overlay.style.top = `${rect.top - bounds.top}px`;
-        overlay.style.width = `${rect.width}px`;
-        overlay.style.height = `${rect.height}px`;
+        const scale = Math.min(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
+        const contentWidth = art.naturalWidth * scale;
+        const contentHeight = art.naturalHeight * scale;
+        overlay.style.left = `${rect.left - bounds.left + (rect.width - contentWidth) / 2}px`;
+        overlay.style.top = `${rect.top - bounds.top + (rect.height - contentHeight) / 2}px`;
+        overlay.style.width = `${contentWidth}px`;
+        overlay.style.height = `${contentHeight}px`;
         bubbles.forEach((node, index) => {
           const b = base[index];
           node.style.left = `${(b.cx - b.radius) / baseWidth * 100}%`;
@@ -195,42 +215,104 @@
       layoutTargets();
 
       function showPoppedScene() {
-        const landscape = art.naturalWidth > art.naturalHeight;
         art.style.opacity = '0';
         art.addEventListener('load', () => {
           layoutTargets();
           requestAnimationFrame(() => { art.style.opacity = '1'; });
         }, { once: true });
-        if (landscape) landscapeArt.srcset = 'letter-pop-after-landscape.png';
-        else art.src = 'letter-pop-after-portrait.png';
+        landscapeArt.srcset = 'letter-pop-after-landscape.png';
+        art.src = 'letter-pop-after-portrait.png';
       }
       function resizeCanvas() {
         const dpr = Math.min(devicePixelRatio || 1, 2);
         canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
+      function playCelebrationAudio() {
+        const audio = unlockGameAudio();
+        if (!audio) return;
+        if (!audioUnlocked) {
+          audio.resume().then(() => {
+            audioUnlocked = audio.state === 'running';
+            if (audioUnlocked) playCelebrationAudio();
+          }).catch(() => {});
+          return;
+        }
+        const start = audio.currentTime + .04;
+        const duration = 4.1;
+        const sampleRate = audio.sampleRate;
+        const noiseBuffer = audio.createBuffer(1, Math.ceil(sampleRate * .12), sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseData.length; i++) noiseData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / noiseData.length, 1.4);
+
+        // A soft crowd swell underneath the claps and rising, voice-like cheers.
+        const crowdBuffer = audio.createBuffer(1, Math.ceil(sampleRate * 2.6), sampleRate);
+        const crowdData = crowdBuffer.getChannelData(0);
+        let low = 0;
+        for (let i = 0; i < crowdData.length; i++) {
+          const white = Math.random() * 2 - 1;
+          low = low * .94 + white * .06;
+          crowdData[i] = (white * .45 + low * .9) * (.65 + .35 * Math.sin(Math.PI * i / crowdData.length));
+        }
+        const crowd = audio.createBufferSource(); crowd.buffer = crowdBuffer;
+        const crowdFilter = audio.createBiquadFilter(); crowdFilter.type = 'bandpass'; crowdFilter.frequency.value = 1100; crowdFilter.Q.value = .55;
+        const crowdGain = audio.createGain(); crowdGain.gain.setValueAtTime(.0001, start); crowdGain.gain.linearRampToValueAtTime(.12, start + .55); crowdGain.gain.setValueAtTime(.12, start + 1.8); crowdGain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        crowd.connect(crowdFilter).connect(crowdGain).connect(audio.destination); crowd.start(start); crowd.stop(start + duration);
+
+        for (let i = 0; i < 74; i++) {
+          const at = start + Math.random() * 3.8;
+          const clap = audio.createBufferSource(); clap.buffer = noiseBuffer;
+          const filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 900 + Math.random() * 2300; filter.Q.value = .65;
+          const gain = audio.createGain(); gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.2 + Math.random() * .14, at + .007); gain.gain.exponentialRampToValueAtTime(.0001, at + .1);
+          const pan = audio.createStereoPanner ? audio.createStereoPanner() : null;
+          if (pan) { pan.pan.value = Math.random() * 1.6 - .8; clap.connect(filter).connect(gain).connect(pan).connect(audio.destination); }
+          else clap.connect(filter).connect(gain).connect(audio.destination);
+          clap.start(at); clap.stop(at + .11);
+        }
+
+        for (let i = 0; i < 11; i++) {
+          const at = start + .15 + Math.random() * 2.6;
+          const fundamental = 260 + Math.random() * 260;
+          const voice = audio.createOscillator(); voice.type = 'sawtooth';
+          voice.frequency.setValueAtTime(fundamental, at); voice.frequency.exponentialRampToValueAtTime(fundamental * (1.15 + Math.random() * .45), at + .32); voice.frequency.exponentialRampToValueAtTime(fundamental * .86, at + 1.2);
+          const formant = audio.createBiquadFilter(); formant.type = 'bandpass'; formant.frequency.value = 720 + Math.random() * 820; formant.Q.value = 1.1;
+          const cheerGain = audio.createGain(); cheerGain.gain.setValueAtTime(.0001, at); cheerGain.gain.linearRampToValueAtTime(.035, at + .12); cheerGain.gain.setValueAtTime(.035, at + .72); cheerGain.gain.exponentialRampToValueAtTime(.0001, at + 1.28);
+          voice.connect(formant).connect(cheerGain).connect(audio.destination); voice.start(at); voice.stop(at + 1.3);
+        }
+      }
       function launchFireworks() {
         resizeCanvas();
         const colors = ['#ff4f9a','#ffe34d','#54f2e5','#ffffff','#9d70ff','#ff8c42'];
-        const centers = [[innerWidth*.28,innerHeight*.36],[innerWidth*.52,innerHeight*.44],[innerWidth*.74,innerHeight*.34]];
-        centers.forEach(([x,y], burst) => {
-          const count = 18;
-          for (let i=0;i<count;i++) {
-            const angle = Math.PI*2*i/count + Math.random()*.07;
-            const speed = .6 + Math.random()*1.6;
-            particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.018+Math.random()*.012,r:1.2+Math.random()*1.4,color:colors[(i+burst)%colors.length]});
+        particles = [];
+        const centers = [
+          [.12,.18],[.36,.24],[.66,.16],[.88,.3],
+          [.22,.47],[.52,.43],[.8,.52],
+          [.1,.74],[.4,.72],[.7,.78],[.92,.69]
+        ];
+        let burstIndex = 0;
+        const addBurst = () => {
+          const [fx, fy] = centers[burstIndex++];
+          const x = innerWidth * fx, y = innerHeight * fy;
+          const count = 48;
+          for (let i = 0; i < count; i++) {
+            const angle = Math.PI * 2 * i / count + Math.random() * .05;
+            const speed = 2 + Math.random() * 3.4;
+            particles.push({ x, y, px:x, py:y, vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed, life:1, decay:.012+Math.random()*.009, r:1.8+Math.random()*2.5, color:colors[Math.floor(Math.random()*colors.length)] });
           }
-        });
+          if (burstIndex < centers.length) fireworkTimers.push(setTimeout(addBurst, 260));
+        };
+        addBurst();
         const started = performance.now();
         const draw = now => {
           ctx.clearRect(0,0,innerWidth,innerHeight);
           particles = particles.filter(p => p.life > 0);
           particles.forEach(p => {
+            p.px = p.x; p.py = p.y;
             p.x+=p.vx; p.y+=p.vy; p.vy+=.018; p.life-=p.decay;
-            ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+            ctx.globalAlpha=Math.max(0,p.life); ctx.strokeStyle=p.color; ctx.lineWidth=p.r; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.px,p.py); ctx.lineTo(p.x,p.y); ctx.stroke();
           });
           ctx.globalAlpha=1;
-          if(particles.length && now - started < 2200) animationFrame=requestAnimationFrame(draw);
+          if(particles.length && now - started < 5200) animationFrame=requestAnimationFrame(draw);
         };
         cancelAnimationFrame(animationFrame); draw();
       }
@@ -239,18 +321,24 @@
         roundFinished = true;
         bubbles.forEach(bubble => bubble.classList.add('pop'));
         overlay.querySelectorAll('.letter-target').forEach(button => button.disabled = true);
+        gameStatus.textContent = 'All three bubbles popped. Great job!';
         clearTimeout(celebrationTimer);
         celebrationTimer = setTimeout(() => {
           showPoppedScene();
           celebration.classList.add('show');
+          playCelebrationAudio();
           launchFireworks();
           window.addEventListener('resize', resizeCanvas, { passive: true });
           celebrationTimer = setTimeout(() => {
             cancelAnimationFrame(animationFrame);
+            fireworkTimers.forEach(clearTimeout);
             window.removeEventListener('resize', resizeCanvas);
-          }, 2600);
+          }, 5600);
         }, 720);
       }
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) window.location.reload();
+      });
     })();
   </script>
 </body>
