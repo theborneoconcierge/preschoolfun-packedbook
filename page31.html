@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43b9f4">
+  <link rel="stylesheet" href="site-skeleton.css">
+  <script src="home-button.js" defer></script>
+  <title>Letter Pop | Preschool Fun-packed Book</title>
+  <style>
+    html, body { width: 100%; height: 100%; min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
+    .app-viewport { background: #36aef2; }
+    .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
+    .responsive-artboard img { position: absolute; inset: 0; object-fit: contain; }
+    .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+    .letter-target {
+      position: absolute; display: grid; place-items: center; border: 0; padding: 0;
+      color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .letter-target:focus-visible { outline: 3px solid #fff; border-radius: 18%; box-shadow: 0 0 0 5px #246dc4; }
+    .letter-target.correct { animation: letter-pop .42s cubic-bezier(.2,1.6,.45,1) both; }
+    .letter-target.wrong { animation: letter-wiggle .32s ease-in-out both; }
+    @keyframes letter-pop { 50% { transform: scale(1.55); filter: drop-shadow(0 0 8px #fff7a4); } }
+    @keyframes letter-wiggle { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
+    .bubble-status { position: absolute; inset: 0; pointer-events: none; }
+    .bubble-status::after {
+      content: "✓"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
+      width: 14%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%;
+      background: #39c873; color: white; font: 900 clamp(18px, 4vw, 42px)/1 system-ui, sans-serif;
+      box-shadow: 0 3px 10px #173f9a80; opacity: 0; transform: scale(.4);
+      transition: opacity .18s ease, transform .25s cubic-bezier(.2,1.6,.45,1);
+    }
+    .bubble-status.done::after { opacity: 1; transform: scale(1); }
+    .bubble-status::before { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; }
+    .bubble-status.pop::before {
+      background: radial-gradient(circle, #bdf5ff 0 57%, #ffffff 60% 62%, #73dfff 65% 68%, #e7fbff 70% 72%, transparent 75%);
+      animation: bubble-pop .72s cubic-bezier(.2,.7,.2,1) both;
+    }
+    @keyframes bubble-pop { 18% { opacity: 1; transform: scale(1.08); } 48% { opacity: 1; transform: scale(1.16); } 100% { opacity: 0; transform: scale(.08); } }
+    .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+    .celebration.show { opacity: 1; }
+    .celebration-message {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.7);
+      padding: .45em .8em; border: 4px solid white; border-radius: 1em; background: #fff3a8;
+      color: #70449b; box-shadow: 0 8px 24px #1f4d7a70; font: 1000 clamp(26px, 6vw, 68px)/1.1 "Trebuchet MS", system-ui, sans-serif;
+      opacity: 0; transition: transform .45s cubic-bezier(.2,1.5,.4,1), opacity .2s;
+    }
+    .celebration.show .celebration-message { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    .celebrating-art img { animation: scene-fade .7s ease forwards; }
+    @keyframes scene-fade { to { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-viewport" aria-label="Letter Pop game">
+    <figure class="responsive-artboard" id="artboard">
+      <picture>
+        <source media="(orientation: landscape)" srcset="002%20L%20Letter%20Pop.png">
+        <img id="game-art" src="001 P Letter Pop.png" alt="Letter Pop: find the matching letter in each of three bubbles">
+      </picture>
+      <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
+    </figure>
+  </main>
+  <div class="celebration" id="celebration" aria-hidden="true">
+    <canvas id="fireworks"></canvas>
+    <div class="celebration-message">Amazing! 🎉</div>
+  </div>
+  <audio id="pop-sound" src="BubblePop.mp3" preload="auto"></audio>
+  <script>
+    (() => {
+      const art = document.getElementById('game-art');
+      const stage = document.getElementById('artboard');
+      const overlay = document.getElementById('game-overlay');
+      const celebration = document.getElementById('celebration');
+      const canvas = document.getElementById('fireworks');
+      const popSound = document.getElementById('pop-sound');
+      const ctx = canvas.getContext('2d');
+      const rounds = [
+        { target: 'R', cx: 395, cy: 310, radius: 155, letters: [
+          ['M',303,325],['R',371,320],['S',436,315],['A',333,378],['R',397,369],['T',463,369]
+        ] },
+        { target: 'U', cx: 670, cy: 310, radius: 155, letters: [
+          ['B',578,318],['U',645,315],['V',715,310],['U',580,377],['Q',648,369],['T',716,370]
+        ] },
+        { target: 'C', cx: 938, cy: 310, radius: 155, letters: [
+          ['C',869,319],['B',934,309],['G',998,309],['A',893,375],['C',959,369],['D',1021,370]
+        ] }
+      ];
+      const portrait = [
+        { cx: 170, cy: 493, radius: 143, letters: [
+          ['M',70,492],['R',139,481],['S',207,479],['A',93,551],['R',160,538],['T',225,536]
+        ] },
+        { cx: 401, cy: 493, radius: 143, letters: [
+          ['B',335,483],['U',397,477],['V',466,470],['U',340,539],['Q',411,530],['T',476,522]
+        ] },
+        { cx: 285, cy: 805, radius: 142, letters: [
+          ['C',223,806],['B',284,781],['G',346,779],['A',241,856],['C',314,844],['D',369,850]
+        ] }
+      ];
+      let completed = new Set();
+      let particles = [];
+      let animationFrame = 0;
+      let celebrationTimer;
+      const bubbles = [];
+
+      rounds.forEach((round, bubbleIndex) => {
+        const status = document.createElement('span');
+        status.className = 'bubble-status';
+        status.setAttribute('aria-hidden', 'true');
+        status.dataset.bubble = bubbleIndex;
+        bubbles.push(status);
+        overlay.append(status);
+        round.letters.forEach(([letter, x, y], letterIndex) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'letter-target';
+          button.textContent = letter;
+          button.dataset.letter = letter;
+          button.dataset.bubble = bubbleIndex;
+          button.dataset.letterIndex = letterIndex;
+          button.setAttribute('aria-label', `Letter ${letter} in bubble ${bubbleIndex + 1}, target ${round.target}`);
+          button.addEventListener('click', () => choose(button, round.target));
+          overlay.append(button);
+        });
+      });
+
+      function playPop() {
+        try { popSound.currentTime = 0; popSound.volume = .4; popSound.play().catch(() => {}); } catch (_) {}
+      }
+      function choose(button, target) {
+        const bubble = Number(button.dataset.bubble);
+        if (completed.has(bubble)) return;
+        if (button.dataset.letter !== target) {
+          button.classList.remove('wrong');
+          void button.offsetWidth;
+          button.classList.add('wrong');
+          return;
+        }
+        completed.add(bubble);
+        button.classList.add('correct');
+        bubbles[bubble].classList.add('done');
+        overlay.querySelectorAll(`[data-bubble="${bubble}"].letter-target`).forEach(item => item.disabled = true);
+        playPop();
+        if (completed.size === 3) finishRound();
+      }
+
+      function layoutTargets() {
+        const rect = art.getBoundingClientRect();
+        const isLandscapeArt = art.naturalWidth > art.naturalHeight;
+        const base = isLandscapeArt ? rounds : portrait;
+        const baseWidth = isLandscapeArt ? 1280 : 569;
+        const baseHeight = isLandscapeArt ? 550 : 1280;
+        if (!rect.width || !rect.height) return;
+        const bounds = stage.getBoundingClientRect();
+        overlay.style.left = `${rect.left - bounds.left}px`;
+        overlay.style.top = `${rect.top - bounds.top}px`;
+        overlay.style.width = `${rect.width}px`;
+        overlay.style.height = `${rect.height}px`;
+        bubbles.forEach((node, index) => {
+          const b = base[index];
+          node.style.left = `${(b.cx - b.radius) / baseWidth * 100}%`;
+          node.style.top = `${(b.cy - b.radius) / baseHeight * 100}%`;
+          node.style.width = `${b.radius * 2 / baseWidth * 100}%`;
+          node.style.height = `${b.radius * 2 / baseHeight * 100}%`;
+        });
+        [...overlay.querySelectorAll('.letter-target')].forEach(button => {
+          const [_, x, y] = base[Number(button.dataset.bubble)].letters[Number(button.dataset.letterIndex)];
+          const size = baseWidth === 1280 ? [78, 72] : [53, 60];
+          button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
+          button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
+          button.style.width = `${size[0] / baseWidth * 100}%`;
+          button.style.height = `${size[1] / baseHeight * 100}%`;
+        });
+      }
+      new ResizeObserver(layoutTargets).observe(stage);
+      art.addEventListener('load', layoutTargets);
+      window.addEventListener('orientationchange', layoutTargets);
+      layoutTargets();
+
+      function playApplause() {
+        // A short synthesized crowd clap makes the finish self-contained when no applause file is bundled.
+        try {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          if (!Audio) return;
+          const audio = new Audio();
+          const start = audio.currentTime;
+          const noiseBuffer = audio.createBuffer(1, audio.sampleRate * .12, audio.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+          for (let i = 0; i < 34; i++) {
+            const at = start + .12 + Math.random() * 2.15;
+            const source = audio.createBufferSource(); source.buffer = noiseBuffer;
+            const filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100 + Math.random() * 1900; filter.Q.value = .7;
+            const gain = audio.createGain(); gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.18, at + .008); gain.gain.exponentialRampToValueAtTime(.0001, at + .095);
+            source.connect(filter).connect(gain).connect(audio.destination); source.start(at); source.stop(at + .11);
+          }
+        } catch (_) {}
+      }
+      function resizeCanvas() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function launchFireworks() {
+        resizeCanvas();
+        const colors = ['#ff4f9a','#ffe34d','#54f2e5','#ffffff','#9d70ff','#ff8c42'];
+        const centers = [[innerWidth*.2,innerHeight*.25],[innerWidth*.78,innerHeight*.28],[innerWidth*.5,innerHeight*.18],[innerWidth*.3,innerHeight*.55],[innerWidth*.75,innerHeight*.58]];
+        centers.forEach(([x,y], burst) => {
+          const count = 40;
+          for (let i=0;i<count;i++) {
+            const angle = Math.PI*2*i/count + Math.random()*.07;
+            const speed = 1.2 + Math.random()*3.2;
+            particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.009+Math.random()*.009,r:2+Math.random()*3,color:colors[(i+burst)%colors.length]});
+          }
+        });
+        const started = performance.now();
+        let nextBurst = started + 650;
+        const draw = now => {
+          if (now >= nextBurst && now - started < 4200) {
+            const x = innerWidth * (.15 + Math.random() * .7);
+            const y = innerHeight * (.14 + Math.random() * .46);
+            const count = 34;
+            for (let i=0;i<count;i++) {
+              const angle = Math.PI*2*i/count + Math.random()*.07;
+              const speed = 1.1 + Math.random()*3.2;
+              particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.009+Math.random()*.009,r:2+Math.random()*3,color:colors[Math.floor(Math.random()*colors.length)]});
+            }
+            nextBurst += 650;
+          }
+          ctx.clearRect(0,0,innerWidth,innerHeight);
+          particles = particles.filter(p => p.life > 0);
+          particles.forEach(p => {
+            p.x+=p.vx; p.y+=p.vy; p.vy+=.018; p.life-=p.decay;
+            ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+          });
+          ctx.globalAlpha=1;
+          if(particles.length || now - started < 4200) animationFrame=requestAnimationFrame(draw);
+        };
+        cancelAnimationFrame(animationFrame); draw();
+      }
+      function finishRound() {
+        document.body.classList.add('celebrating-art');
+        bubbles.forEach(bubble => bubble.classList.add('pop'));
+        playApplause();
+        celebration.classList.add('show');
+        launchFireworks();
+        window.addEventListener('resize', resizeCanvas, { passive: true });
+        clearTimeout(celebrationTimer);
+        celebrationTimer = setTimeout(() => {
+          cancelAnimationFrame(animationFrame);
+          window.removeEventListener('resize', resizeCanvas);
+        }, 4800);
+      }
+    })();
+  </script>
+</body>
+</html>
