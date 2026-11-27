@@ -11,7 +11,7 @@
     html, body { width: 100%; height: 100%; min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
     .app-viewport { background: #36aef2; }
     .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
-    .responsive-artboard img { position: absolute; inset: 0; object-fit: contain; }
+    .responsive-artboard img { position: absolute; inset: 0; object-fit: contain; transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
     .letter-target {
       position: absolute; display: grid; place-items: center; border: 0; padding: 0;
@@ -38,7 +38,7 @@
       animation: bubble-pop .72s cubic-bezier(.2,.7,.2,1) both;
     }
     @keyframes bubble-pop { 18% { opacity: 1; transform: scale(1.08); } 48% { opacity: 1; transform: scale(1.16); } 100% { opacity: 0; transform: scale(.08); } }
-    .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+    .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
     .celebration.show { opacity: 1; }
     .celebration-message {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(.7);
@@ -47,8 +47,6 @@
       opacity: 0; transition: transform .45s cubic-bezier(.2,1.5,.4,1), opacity .2s;
     }
     .celebration.show .celebration-message { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-    .celebrating-art img { animation: scene-fade .7s ease forwards; }
-    @keyframes scene-fade { to { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -58,26 +56,36 @@
   <main class="app-viewport" aria-label="Letter Pop game">
     <figure class="responsive-artboard" id="artboard">
       <picture>
-        <source media="(orientation: landscape)" srcset="002%20L%20Letter%20Pop.png">
+        <source id="landscape-art" media="(orientation: landscape)" srcset="002%20L%20Letter%20Pop.png">
         <img id="game-art" src="001 P Letter Pop.png" alt="Letter Pop: find the matching letter in each of three bubbles">
       </picture>
       <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
     </figure>
   </main>
+  <a class="home-button" href="early-literacy-adventure-map.html" aria-label="Home: Afri’s ocean map" title="Afri’s ocean map">
+    <img src="assets/home-button.png" alt="" width="512" height="512" decoding="async">
+  </a>
   <div class="celebration" id="celebration" aria-hidden="true">
     <canvas id="fireworks"></canvas>
     <div class="celebration-message">Amazing! 🎉</div>
   </div>
   <audio id="pop-sound" src="BubblePop.mp3" preload="auto"></audio>
+  <audio id="wrong-sound-1" src="Letter Detective Wrong 1.mp3" preload="auto"></audio>
+  <audio id="wrong-sound-2" src="Letter Detective Wrong 2.mp3" preload="auto"></audio>
+  <audio id="wrong-sound-3" src="Letter Detective Wrong 3.mp3" preload="auto"></audio>
   <script>
     (() => {
       const art = document.getElementById('game-art');
       const stage = document.getElementById('artboard');
       const overlay = document.getElementById('game-overlay');
+      const landscapeArt = document.getElementById('landscape-art');
       const celebration = document.getElementById('celebration');
       const canvas = document.getElementById('fireworks');
       const popSound = document.getElementById('pop-sound');
+      const wrongSounds = [1, 2, 3].map(index => document.getElementById(`wrong-sound-${index}`));
       const ctx = canvas.getContext('2d');
+      const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
+      const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
       const rounds = [
         { target: 'R', cx: 395, cy: 310, radius: 155, letters: [
           ['M',303,325],['R',371,320],['S',436,315],['A',333,378],['R',397,369],['T',463,369]
@@ -104,6 +112,7 @@
       let particles = [];
       let animationFrame = 0;
       let celebrationTimer;
+      let roundFinished = false;
       const bubbles = [];
 
       rounds.forEach((round, bubbleIndex) => {
@@ -130,6 +139,10 @@
       function playPop() {
         try { popSound.currentTime = 0; popSound.volume = .4; popSound.play().catch(() => {}); } catch (_) {}
       }
+      function playWrong() {
+        const sound = wrongSounds[Math.floor(Math.random() * wrongSounds.length)];
+        try { sound.currentTime = 0; sound.volume = .55; sound.play().catch(() => {}); } catch (_) {}
+      }
       function choose(button, target) {
         const bubble = Number(button.dataset.bubble);
         if (completed.has(bubble)) return;
@@ -137,6 +150,7 @@
           button.classList.remove('wrong');
           void button.offsetWidth;
           button.classList.add('wrong');
+          playWrong();
           return;
         }
         completed.add(bubble);
@@ -180,24 +194,15 @@
       window.addEventListener('orientationchange', layoutTargets);
       layoutTargets();
 
-      function playApplause() {
-        // A short synthesized crowd clap makes the finish self-contained when no applause file is bundled.
-        try {
-          const Audio = window.AudioContext || window.webkitAudioContext;
-          if (!Audio) return;
-          const audio = new Audio();
-          const start = audio.currentTime;
-          const noiseBuffer = audio.createBuffer(1, audio.sampleRate * .12, audio.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
-          for (let i = 0; i < 34; i++) {
-            const at = start + .12 + Math.random() * 2.15;
-            const source = audio.createBufferSource(); source.buffer = noiseBuffer;
-            const filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100 + Math.random() * 1900; filter.Q.value = .7;
-            const gain = audio.createGain(); gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.18, at + .008); gain.gain.exponentialRampToValueAtTime(.0001, at + .095);
-            source.connect(filter).connect(gain).connect(audio.destination); source.start(at); source.stop(at + .11);
-          }
-        } catch (_) {}
+      function showPoppedScene() {
+        const landscape = art.naturalWidth > art.naturalHeight;
+        art.style.opacity = '0';
+        art.addEventListener('load', () => {
+          layoutTargets();
+          requestAnimationFrame(() => { art.style.opacity = '1'; });
+        }, { once: true });
+        if (landscape) landscapeArt.srcset = 'letter-pop-after-landscape.png';
+        else art.src = 'letter-pop-after-portrait.png';
       }
       function resizeCanvas() {
         const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -207,29 +212,17 @@
       function launchFireworks() {
         resizeCanvas();
         const colors = ['#ff4f9a','#ffe34d','#54f2e5','#ffffff','#9d70ff','#ff8c42'];
-        const centers = [[innerWidth*.2,innerHeight*.25],[innerWidth*.78,innerHeight*.28],[innerWidth*.5,innerHeight*.18],[innerWidth*.3,innerHeight*.55],[innerWidth*.75,innerHeight*.58]];
+        const centers = [[innerWidth*.28,innerHeight*.36],[innerWidth*.52,innerHeight*.44],[innerWidth*.74,innerHeight*.34]];
         centers.forEach(([x,y], burst) => {
-          const count = 40;
+          const count = 18;
           for (let i=0;i<count;i++) {
             const angle = Math.PI*2*i/count + Math.random()*.07;
-            const speed = 1.2 + Math.random()*3.2;
-            particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.009+Math.random()*.009,r:2+Math.random()*3,color:colors[(i+burst)%colors.length]});
+            const speed = .6 + Math.random()*1.6;
+            particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.018+Math.random()*.012,r:1.2+Math.random()*1.4,color:colors[(i+burst)%colors.length]});
           }
         });
         const started = performance.now();
-        let nextBurst = started + 650;
         const draw = now => {
-          if (now >= nextBurst && now - started < 4200) {
-            const x = innerWidth * (.15 + Math.random() * .7);
-            const y = innerHeight * (.14 + Math.random() * .46);
-            const count = 34;
-            for (let i=0;i<count;i++) {
-              const angle = Math.PI*2*i/count + Math.random()*.07;
-              const speed = 1.1 + Math.random()*3.2;
-              particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,decay:.009+Math.random()*.009,r:2+Math.random()*3,color:colors[Math.floor(Math.random()*colors.length)]});
-            }
-            nextBurst += 650;
-          }
           ctx.clearRect(0,0,innerWidth,innerHeight);
           particles = particles.filter(p => p.life > 0);
           particles.forEach(p => {
@@ -237,22 +230,26 @@
             ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
           });
           ctx.globalAlpha=1;
-          if(particles.length || now - started < 4200) animationFrame=requestAnimationFrame(draw);
+          if(particles.length && now - started < 2200) animationFrame=requestAnimationFrame(draw);
         };
         cancelAnimationFrame(animationFrame); draw();
       }
       function finishRound() {
-        document.body.classList.add('celebrating-art');
+        if (roundFinished) return;
+        roundFinished = true;
         bubbles.forEach(bubble => bubble.classList.add('pop'));
-        playApplause();
-        celebration.classList.add('show');
-        launchFireworks();
-        window.addEventListener('resize', resizeCanvas, { passive: true });
+        overlay.querySelectorAll('.letter-target').forEach(button => button.disabled = true);
         clearTimeout(celebrationTimer);
         celebrationTimer = setTimeout(() => {
-          cancelAnimationFrame(animationFrame);
-          window.removeEventListener('resize', resizeCanvas);
-        }, 4800);
+          showPoppedScene();
+          celebration.classList.add('show');
+          launchFireworks();
+          window.addEventListener('resize', resizeCanvas, { passive: true });
+          celebrationTimer = setTimeout(() => {
+            cancelAnimationFrame(animationFrame);
+            window.removeEventListener('resize', resizeCanvas);
+          }, 2600);
+        }, 720);
       }
     })();
   </script>
