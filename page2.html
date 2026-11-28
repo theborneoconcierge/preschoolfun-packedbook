@@ -11,27 +11,6 @@
   <link rel="stylesheet" href="site-skeleton.css">
   <meta name="theme-color" content="#53b9f1">
   <title>Choose a Learning Panel | Preschool Fun-packed Book</title>
-  <script>
-    (() => {
-      const ua = navigator.userAgent;
-      const brands = navigator.userAgentData?.brands || [];
-      const isAndroid = navigator.userAgentData?.mobile === true || /Android/i.test(ua);
-      const isEdge = brands.some(({ brand }) => /Microsoft Edge/i.test(brand)) || /EdgA|EdgiOS|Edg\//i.test(ua);
-      const isChrome = brands.some(({ brand }) => /^Google Chrome$/i.test(brand)) || /Chrome\//i.test(ua);
-      if (!isAndroid || isEdge || !isChrome) return;
-
-      document.documentElement.classList.add('android-chrome');
-      const updateVisibleViewport = () => {
-        const viewport = window.visualViewport;
-        if (!viewport) return;
-        document.documentElement.style.setProperty('--android-chrome-vw', `${viewport.width}px`);
-        document.documentElement.style.setProperty('--android-chrome-vh', `${viewport.height}px`);
-      };
-      updateVisibleViewport();
-      window.visualViewport?.addEventListener('resize', updateVisibleViewport, { passive: true });
-      window.addEventListener('resize', updateVisibleViewport, { passive: true });
-    })();
-  </script>
   <style>
     :root { color-scheme: light; font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif; color: #263e73; }
     * { box-sizing: border-box; }
@@ -39,7 +18,7 @@
     body { position: relative; isolation: isolate; margin: 0; min-width: 320px; min-height: 100vh; min-height: 100dvh; }
 
     .home-page .home-button { display: none !important; }
-    .page { display: grid; grid-template-rows: minmax(0, 1fr) auto; width: 100%; height: 100vh; height: 100dvh; margin: 0 auto; padding: 0; overflow: hidden; }
+    .page { display: grid; grid-template-rows: minmax(0, 1fr) auto; margin: 0 auto; padding: 0; overflow: hidden; }
     .artboard { position: relative; justify-self: center; align-self: center; width: min(100%, calc((100vh - 88px) * 1280 / 853)); width: min(100%, calc((100dvh - 88px) * 1280 / 853)); aspect-ratio: 1280 / 853; margin: 0; }
     .artboard picture { display: block; width: 100%; height: 100%; }
     .artboard img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -103,36 +82,15 @@
     .page-nav.artwork-hit-areas > *:focus-visible { opacity: 1; }
     .page-nav.artwork-visible-controls > a { left: 12px; top: 12px; }
     .page-nav.artwork-visible-controls > .music-toggle { right: 12px; top: 12px; }
-    /* Keep the music toggle in one consistent viewport position, independent of the artwork layout. */
-    .page-nav .music-toggle {
-      position: fixed !important;
-      top: max(12px, env(safe-area-inset-top, 0px)) !important;
-      right: max(12px, env(safe-area-inset-right, 0px)) !important;
-      bottom: auto !important;
-      left: auto !important;
-      z-index: 20;
-      width: auto !important;
-      height: auto !important;
-      max-height: none !important;
-      padding: 10px 18px !important;
-    }
-    /* These controls sit over matching buttons baked into the page artwork; avoid a second shadow layer. */
-    .page-nav.artwork-hit-areas > a,
-    .page-nav.artwork-hit-areas > .music-toggle {
-      border: 1px solid rgb(255 255 255 / 95%) !important;
-      background: #0757e8 !important;
-      color: #fff !important;
-      box-shadow: none !important;
-    }
     @media (max-width: 480px) {
       .artboard { width: min(100%, 1280px, calc((100vh - 128px) * 1280 / 853)); width: min(100%, 1280px, calc((100dvh - 128px) * 1280 / 853)); }
       .page-nav { gap: 8px; padding: 8px 12px; }
       .page-nav a, .music-toggle { padding: 10px 16px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
-      .page { display: grid; grid-template-rows: minmax(0, 1fr); width: 100dvw; height: 100dvh; gap: 0; }
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); gap: 0; }
       .artboard { justify-self: center; align-self: center; width: min(100dvw, calc(100dvh * 589 / 1197)); height: auto; margin: 0; aspect-ratio: 589 / 1197; }
-      .artboard img { object-fit: cover; object-position: center; }
+      .artboard img { object-fit: contain; object-position: center; }
       .panel-link { left: var(--x-portrait); top: var(--y-portrait); width: var(--w-portrait); height: var(--h-portrait); }
       .butterfly--one { left: 3%; top: 86%; }
       .butterfly--two { right: 3%; top: 86%; }
@@ -161,7 +119,7 @@
       .artboard img { object-fit: contain; }
     }
     @media (pointer: coarse) and (orientation: landscape) and (min-height: 600px) {
-      .page { position: fixed; inset: 0; grid-template-rows: minmax(0, 1fr); width: 100dvw; height: 100dvh; }
+      .page { grid-template-rows: minmax(0, 1fr); }
       .artboard {
         justify-self: stretch;
         align-self: stretch;
@@ -170,7 +128,7 @@
         margin: 0;
         aspect-ratio: auto;
       }
-      .artboard img { object-fit: fill; object-position: center; }
+      .artboard img { object-fit: contain; object-position: center; }
       .page-nav.artwork-hit-areas > a,
       .page-nav.artwork-hit-areas > .music-toggle {
         border: 1px solid rgb(255 255 255 / 95%) !important;
@@ -185,70 +143,113 @@
     }
     @media (min-width: 1240px) and (orientation: landscape) {
       body::before { display: none; }
-      .page { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); width: 100%; }
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); }
       .artboard { justify-self: stretch; align-self: stretch; width: 100%; height: 100%; aspect-ratio: auto; }
-      .artboard img { object-fit: cover; object-position: center; }
+      .artboard img { object-fit: contain; object-position: center; }
       .page-nav { position: absolute; z-index: 5; inset: auto 4px 12px; justify-content: space-between; padding: 0; pointer-events: none; }
       .page-nav > * { pointer-events: auto; }
     }
     @media (pointer: coarse) and (orientation: portrait) and (max-height: 1000px) {
-      .page { position: relative; z-index: 1; grid-template-rows: minmax(0, 1fr); width: 100dvw; height: 100dvh; gap: 0; }
+      .page { z-index: 1; grid-template-rows: minmax(0, 1fr); gap: 0; }
       .artboard { justify-self: stretch; align-self: stretch; width: 100dvw; height: 100dvh; margin: 0; aspect-ratio: auto; }
-      .artboard img { object-fit: cover; object-position: center; }
+      .artboard img { object-fit: contain; object-position: center; }
       .panel-link { left: var(--x-portrait); top: var(--y-portrait); width: var(--w-portrait); height: var(--h-portrait); }
       body::before { display: none; }
     }
     @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-      html, body { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-      .page { position: fixed; inset: 0; z-index: 1; grid-template-rows: minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; gap: 0; background: transparent; }
+      html, body { min-height: 0; overflow: hidden; }
+      .page { z-index: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; gap: 0; background: transparent; }
       .artboard { justify-self: center; align-self: center; width: min(100dvw, calc(100dvh * 1280 / 589)); height: min(100dvh, calc(100dvw * 589 / 1280)); aspect-ratio: 1280 / 589; }
-      .page.app-viewport .artboard img { object-fit: fill !important; object-position: center; }
+      .page.app-viewport .artboard img { object-fit: contain !important; object-position: center; }
       .page-nav.artwork-visible-controls > * { top: auto; bottom: 2%; height: 12%; max-height: 48px; padding: clamp(4px, 1.2vh, 10px) clamp(8px, 2vw, 16px); font-size: clamp(11px, 2.4vh, 16px); white-space: nowrap; }
       .page-nav.artwork-visible-controls > a { left: 2%; width: min(34%, 230px); }
       .page-nav.artwork-visible-controls > .music-toggle { right: 2%; width: min(28%, 190px); }
       body::before { display: none; }
     }
-    @media (pointer: coarse) and (orientation: portrait) and (max-height: 1000px) {
-      html.android-chrome .page { width: var(--android-chrome-vw, 100dvw); height: var(--android-chrome-vh, 100dvh); }
-      html.android-chrome .artboard { width: var(--android-chrome-vw, 100dvw); height: var(--android-chrome-vh, 100dvh); }
-      html.android-chrome .artboard img { object-fit: cover; object-position: center; }
-    }
-    @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-      html.android-chrome .page { width: var(--android-chrome-vw, 100dvw); height: var(--android-chrome-vh, 100dvh); }
-      html.android-chrome .artboard {
-        width: min(var(--android-chrome-vw, 100dvw), calc(var(--android-chrome-vh, 100dvh) * 1280 / 589));
-        height: min(var(--android-chrome-vh, 100dvh), calc(var(--android-chrome-vw, 100dvw) * 589 / 1280));
-      }
-    }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .flying-insect, .butterfly-wing, .bee-wing { animation: none !important; will-change: auto; }
     }
-    /* Final overrides keep the music toggle at the viewport's top right on every layout. */
-    .page-nav .music-toggle {
-      position: fixed !important;
-      top: max(12px, env(safe-area-inset-top, 0px)) !important;
-      right: max(12px, env(safe-area-inset-right, 0px)) !important;
-      bottom: auto !important;
-      left: auto !important;
-      z-index: 20;
+    /* Page 2 controls sit over the artwork and stay inside its visible image bounds. */
+    .page-nav.artwork-positioned > a,
+    .page-nav.artwork-positioned > .music-toggle {
+      position: absolute !important;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
       width: auto !important;
       height: auto !important;
       max-height: none !important;
+      border: 2px solid #fff !important;
+      border-radius: 999px !important;
       padding: 10px 18px !important;
       background: #0757e8 !important;
+      color: #fff !important;
       box-shadow: none !important;
+      font: inherit;
+      font-weight: 800;
+      line-height: 1.1;
+      text-decoration: none;
+      white-space: nowrap;
+      pointer-events: auto;
     }
-    .page-nav.artwork-hit-areas > a {
-      background: #0757e8 !important;
-      box-shadow: none !important;
+    .page-nav.artwork-positioned > a {
+      left: 2% !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: 2% !important;
+    }
+    .page-nav.artwork-positioned > .music-toggle {
+      left: auto !important;
+      right: 2% !important;
+      top: 2% !important;
+      bottom: auto !important;
+    }
+    @media (orientation: portrait) {
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+      .artboard {
+        width: min(100dvw, calc(100dvh * 836 / 1882));
+        height: min(100dvh, calc(100dvw * 1882 / 836));
+        aspect-ratio: 836 / 1882;
+        margin: 0;
+      }
+      .artboard img { object-fit: contain !important; }
+    }
+    @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+      .artboard {
+        width: min(100dvw, calc(100dvh * 1280 / 853));
+        height: min(100dvh, calc(100dvw * 853 / 1280));
+        aspect-ratio: 1280 / 853;
+        margin: 0;
+      }
+    }
+    @media (orientation: landscape) and (pointer: coarse) and (min-height: 600px) and (max-width: 1239px) {
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+      .artboard {
+        width: min(100dvw, calc(100dvh * 1280 / 853));
+        height: min(100dvh, calc(100dvw * 853 / 1280));
+        aspect-ratio: 1280 / 853;
+        margin: 0;
+      }
+    }
+    @media (orientation: landscape) and (min-width: 1240px) {
+      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+      .artboard {
+        width: min(100dvw, calc(100dvh * 1280 / 853));
+        height: min(100dvh, calc(100dvw * 853 / 1280));
+        aspect-ratio: 1280 / 853;
+        margin: 0;
+      }
     }
   </style>
 </head>
 <body class="home-page">
   <main class="page app-viewport" id="page2-top">
     <figure class="artboard" aria-label="Afri's nine learning panels">
-      <picture><source media="(display-mode: browser) and (pointer: coarse) and (orientation: portrait) and (max-height: 1000px)" srcset="page2-mobile-portrait-full.png?v=20261026-fullscreen"><source media="(display-mode: browser) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="page2-mobile-landscape-full.png?v=20261026-fullscreen"><source media="(pointer: coarse) and (orientation: portrait) and (max-height: 1000px)" srcset="page2-mobile-portrait-viewport.png?v=20261026-viewport3"><source media="(pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="page2-mobile-landscape-viewport.png?v=20261026-viewport3"><source media="(max-width: 600px) and (orientation: portrait)" srcset="page2-mobile-portrait-viewport.png?v=20261026-viewport3"><source media="(max-width: 1023px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page2-mobile-landscape-viewport.png?v=20261026-viewport3"><source media="(min-width: 768px) and (max-width: 1239px) and (min-height: 900px) and (orientation: portrait)" srcset="page2-tablet-portrait.png"><source media="(min-width: 768px) and (max-width: 1239px) and (min-height: 600px) and (orientation: landscape)" srcset="page2-laptop.png"><source media="(min-width: 1240px) and (orientation: landscape)" srcset="page2-laptop.png"><img src="Afri%209%20Panels.jpg" alt="Afri waves beside the greeting, Hello there! Which one shall we play today? Below are nine panels: ABC, numbers, puzzles, exploring the world, kindness, cooking, shapes, art, and reading."></picture>
+      <picture><source media="(orientation: portrait)" srcset="Page%202%20Potrait%20Afris%209%20Panels.png"><img src="Afri%209%20Panels.jpg" alt="Afri waves beside the greeting, Hello there! Which one shall we play today? Below are nine panels: ABC, numbers, puzzles, exploring the world, kindness, cooking, shapes, art, and reading."></picture>
       <a class="panel-link" style="--x-wide:6%;--y-wide:24.4%;--w-wide:29.4%;--h-wide:22.7%;--x-tall:2.2%;--y-tall:31.4%;--w-tall:32.2%;--h-tall:17.6%;--x-portrait:1.2%;--y-portrait:32.2%;--w-portrait:32%;--h-portrait:17%" href="early-literacy-adventure-map.html" aria-label="Open Early Literacy Adventure Map"></a>
       <a class="panel-link" style="--x-wide:36.2%;--y-wide:24.4%;--w-wide:29%;--h-wide:22.7%;--x-tall:35.2%;--y-tall:31.4%;--w-tall:31.6%;--h-tall:17.6%;--x-portrait:34.7%;--y-portrait:32.2%;--w-portrait:31%;--h-portrait:17%" href="early-math.html" aria-label="Open Early Math"></a>
       <a class="panel-link" style="--x-wide:65.5%;--y-wide:24.4%;--w-wide:30.2%;--h-wide:22.7%;--x-tall:66.4%;--y-tall:31.4%;--w-tall:32%;--h-tall:17.6%;--x-portrait:66.5%;--y-portrait:32.2%;--w-portrait:31.5%;--h-portrait:17%" href="thinking-skills.html" aria-label="Open Thinking Skills"></a>
@@ -386,16 +387,25 @@
     const tabletLandscapeMedia = window.matchMedia('(pointer: coarse) and (orientation: landscape) and (min-height: 600px)');
     const failedArtworkSources = new Set();
     artwork.addEventListener('error', () => {
-      if (!tabletLandscapeMedia.matches) return;
       const failedName = decodeURIComponent((artwork.currentSrc || artwork.src).split('/').pop().split('?')[0]);
       failedArtworkSources.add(failedName);
       artboard.querySelectorAll('picture source').forEach(source => source.removeAttribute('srcset'));
-      const fallback = ['page2-tablet-landscape.png', 'page2-laptop.png', 'Afri 9 Panels.jpg']
+      const portraitView = window.matchMedia('(orientation: portrait)').matches;
+      const fallback = (portraitView
+        ? ['page2-mobile-portrait-aspect.png', 'Afri 9 Panels Portrait.png', 'page2-laptop.png']
+        : ['page2-tablet-landscape.png', 'page2-mobile-landscape-aspect.png', 'page2-laptop.png'])
         .find(name => !failedArtworkSources.has(name));
       if (fallback) artwork.src = fallback;
     });
 
     function placeLaptopPanelLinks() {
+      const artworkFile = decodeURIComponent(artwork.currentSrc.split('/').pop().split('?')[0]);
+      if (artworkFile === 'Afri 9 Panels.jpg') {
+        for (const link of panelLinks) {
+          for (const property of ['left', 'top', 'width', 'height']) link.style.removeProperty(property);
+        }
+        return;
+      }
       const laptopLayout = window.matchMedia('(min-width: 1240px) and (orientation: landscape)').matches;
       const tabletLandscape = tabletLandscapeMedia.matches;
       const tabletUsesLaptopArtwork = tabletLandscape && artwork.currentSrc.includes('page2-laptop.png');
@@ -448,17 +458,9 @@
     }
 
     function fitTabletLandscapeArtboard() {
-      if (!tabletLandscapeMedia.matches || !artwork.naturalWidth || !artwork.naturalHeight) {
-        artboard.style.removeProperty('width');
-        artboard.style.removeProperty('height');
-        return;
-      }
-
-      const viewport = window.visualViewport;
-      const availableWidth = viewport?.width || window.innerWidth;
-      const availableHeight = viewport?.height || window.innerHeight;
-      artboard.style.width = `${availableWidth}px`;
-      artboard.style.height = `${availableHeight}px`;
+      // The CSS keeps the selected image at its intrinsic aspect ratio on tablets too.
+      artboard.style.removeProperty('width');
+      artboard.style.removeProperty('height');
     }
 
     function placeTabletPortraitPanelLinks() {
@@ -466,9 +468,9 @@
       if (!tabletPortrait || !artwork.naturalWidth || !artwork.naturalHeight) return;
 
       const portraitPanels = [
-        [0.047, 0.307, 0.310, 0.143], [0.361, 0.307, 0.296, 0.143], [0.661, 0.307, 0.295, 0.143],
-        [0.047, 0.455, 0.310, 0.149], [0.361, 0.455, 0.296, 0.149], [0.661, 0.455, 0.295, 0.149],
-        [0.047, 0.608, 0.310, 0.148], [0.361, 0.608, 0.296, 0.148], [0.661, 0.608, 0.295, 0.148]
+        [0.012, 0.315, 0.324, 0.135], [0.344, 0.315, 0.314, 0.135], [0.662, 0.315, 0.326, 0.135],
+        [0.012, 0.445, 0.324, 0.130], [0.344, 0.445, 0.314, 0.130], [0.662, 0.445, 0.326, 0.130],
+        [0.012, 0.566, 0.324, 0.132], [0.344, 0.566, 0.314, 0.132], [0.662, 0.566, 0.326, 0.132]
       ];
       const board = artboard.getBoundingClientRect();
       const scale = Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
@@ -481,44 +483,15 @@
     }
 
     function placeMobilePortraitPanelLinks() {
-      const mobilePortrait = window.matchMedia('(pointer: coarse) and (orientation: portrait) and (max-height: 1000px)').matches
-        || window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
+      const mobilePortrait = window.matchMedia('(orientation: portrait)').matches;
       if (!mobilePortrait || !artwork.naturalWidth || !artwork.naturalHeight) return;
 
-      const aspectPortrait = artwork.currentSrc.includes("page2-mobile-portrait-viewport.png");
-      const portraitPanels = aspectPortrait ? [
-        [0.05, 0.320, 0.30, 0.157], [0.35, 0.320, 0.30, 0.157], [0.65, 0.320, 0.30, 0.157],
-        [0.05, 0.480, 0.30, 0.158], [0.35, 0.480, 0.30, 0.158], [0.65, 0.480, 0.30, 0.158],
-        [0.05, 0.644, 0.30, 0.157], [0.35, 0.644, 0.30, 0.157], [0.65, 0.644, 0.30, 0.157]
-      ] : [
-        [0.012, 0.322, 0.320, 0.170], [0.347, 0.322, 0.310, 0.170], [0.665, 0.322, 0.315, 0.170],
-        [0.012, 0.495, 0.320, 0.162], [0.347, 0.495, 0.310, 0.162], [0.665, 0.495, 0.315, 0.162],
-        [0.012, 0.658, 0.320, 0.162], [0.347, 0.658, 0.310, 0.162], [0.665, 0.658, 0.315, 0.162]
+      const portraitPanels = [
+        [0.012, 0.315, 0.324, 0.135], [0.344, 0.315, 0.314, 0.135], [0.662, 0.315, 0.326, 0.135],
+        [0.012, 0.445, 0.324, 0.130], [0.344, 0.445, 0.314, 0.130], [0.662, 0.445, 0.326, 0.130],
+        [0.012, 0.566, 0.324, 0.132], [0.344, 0.566, 0.314, 0.132], [0.662, 0.566, 0.326, 0.132]
       ];
-      if (aspectPortrait) {
-        const board = artboard.getBoundingClientRect();
-        const imageFit = getComputedStyle(artwork).objectFit;
-        const scale = imageFit === 'cover'
-          ? Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight)
-          : Math.min(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
-        const drawnWidth = artwork.naturalWidth * scale, drawnHeight = artwork.naturalHeight * scale;
-        const offsetX = (board.width - drawnWidth) / 2, offsetY = (board.height - drawnHeight) / 2;
-        panelLinks.forEach((link, index) => {
-          const [x, y, width, height] = portraitPanels[index];
-          Object.assign(link.style, { left: `${offsetX + drawnWidth * x}px`, top: `${offsetY + drawnHeight * y}px`, width: `${drawnWidth * width}px`, height: `${drawnHeight * height}px` });
-        });
-        return;
-      }
       const fullbleedImage = artwork.currentSrc.includes('page2-mobile-portrait-full.png');
-      if (document.documentElement.classList.contains('android-chrome')) {
-        panelLinks.forEach(link => {
-          link.style.left = 'var(--x-portrait)';
-          link.style.top = 'var(--y-portrait)';
-          link.style.width = 'var(--w-portrait)';
-          link.style.height = 'var(--h-portrait)';
-        });
-        return;
-      }
       const imageWidth = fullbleedImage ? 412 : artwork.naturalWidth;
       const insetX = fullbleedImage ? (artwork.naturalWidth - imageWidth) / 2 : 0;
       if (fullbleedImage && getComputedStyle(artwork).objectFit === 'cover') {
@@ -547,6 +520,13 @@
     }
 
     function placeMobileLandscapePanelLinks() {
+      const artworkFile = decodeURIComponent(artwork.currentSrc.split('/').pop().split('?')[0]);
+      if (artworkFile === 'Afri 9 Panels.jpg') {
+        for (const link of panelLinks) {
+          for (const property of ['left', 'top', 'width', 'height']) link.style.removeProperty(property);
+        }
+        return;
+      }
       const mobileLandscape = window.matchMedia('(pointer: coarse) and (orientation: landscape) and (max-height: 600px)').matches
         || window.matchMedia('(max-width: 1023px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)').matches;
       if (!mobileLandscape || !artwork.naturalWidth || !artwork.naturalHeight) return;
