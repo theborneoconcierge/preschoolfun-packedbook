@@ -103,6 +103,27 @@
     .page-nav.artwork-hit-areas > *:focus-visible { opacity: 1; }
     .page-nav.artwork-visible-controls > a { left: 12px; top: 12px; }
     .page-nav.artwork-visible-controls > .music-toggle { right: 12px; top: 12px; }
+    /* Keep the music toggle in one consistent viewport position, independent of the artwork layout. */
+    .page-nav .music-toggle {
+      position: fixed !important;
+      top: max(12px, env(safe-area-inset-top, 0px)) !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      bottom: auto !important;
+      left: auto !important;
+      z-index: 20;
+      width: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 10px 18px !important;
+    }
+    /* These controls sit over matching buttons baked into the page artwork; avoid a second shadow layer. */
+    .page-nav.artwork-hit-areas > a,
+    .page-nav.artwork-hit-areas > .music-toggle {
+      border: 1px solid rgb(255 255 255 / 95%) !important;
+      background: #0757e8 !important;
+      color: #fff !important;
+      box-shadow: none !important;
+    }
     @media (max-width: 480px) {
       .artboard { width: min(100%, 1280px, calc((100vh - 128px) * 1280 / 853)); width: min(100%, 1280px, calc((100dvh - 128px) * 1280 / 853)); }
       .page-nav { gap: 8px; padding: 8px 12px; }
@@ -202,6 +223,25 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .flying-insect, .butterfly-wing, .bee-wing { animation: none !important; will-change: auto; }
+    }
+    /* Final overrides keep the music toggle at the viewport's top right on every layout. */
+    .page-nav .music-toggle {
+      position: fixed !important;
+      top: max(12px, env(safe-area-inset-top, 0px)) !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      bottom: auto !important;
+      left: auto !important;
+      z-index: 20;
+      width: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 10px 18px !important;
+      background: #0757e8 !important;
+      box-shadow: none !important;
+    }
+    .page-nav.artwork-hit-areas > a {
+      background: #0757e8 !important;
+      box-shadow: none !important;
     }
   </style>
 </head>
@@ -329,7 +369,7 @@
       </span>
     </figure>
     <nav class="page-nav" aria-label="Page navigation">
-      <a href="cover.html">← Back to Page 1</a>
+      <a href="cover.html">← Back</a>
       <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="Turn background music on">♫ Music: Off</button>
     </nav>
 
