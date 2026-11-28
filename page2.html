@@ -245,6 +245,8 @@
         margin: 0;
       }
       .page.app-viewport .artboard img { object-fit: cover !important; object-position: center; }
+      .page-nav.artwork-positioned > a { bottom: calc(2% + 1cm) !important; }
+      .page-nav.artwork-positioned > .music-toggle { top: calc(2% + 1cm) !important; }
     }
     @media (orientation: landscape) and (pointer: coarse) and (min-height: 600px) and (max-width: 1239px) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
