@@ -207,15 +207,32 @@
       top: 2% !important;
       bottom: auto !important;
     }
+    .page-nav.tablet-portrait-artwork > a {
+      left: 19.2% !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: 4.6% !important;
+      width: 26.1% !important;
+      min-height: 5.4%;
+      height: 5.4% !important;
+      padding: 0 !important;
+    }
     @media (orientation: portrait) {
-      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
+      html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; overflow: hidden; }
+      .page.app-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; max-width: none; margin: 0; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: stretch; }
       .artboard {
-        width: min(100dvw, calc(100dvh * 836 / 1882));
-        height: min(100dvh, calc(100dvw * 1882 / 836));
-        aspect-ratio: 836 / 1882;
+        position: relative;
+        justify-self: stretch;
+        align-self: stretch;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        aspect-ratio: auto;
         margin: 0;
+        overflow: hidden;
       }
-      .artboard img { object-fit: contain !important; }
+      .artboard picture, .artboard img { display: block; width: 100%; height: 100%; }
+      .artboard img { object-fit: cover !important; object-position: center; }
     }
     @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
@@ -249,7 +266,7 @@
 <body class="home-page">
   <main class="page app-viewport" id="page2-top">
     <figure class="artboard" aria-label="Afri's nine learning panels">
-      <picture><source media="(orientation: portrait)" srcset="Page%202%20Potrait%20Afris%209%20Panels.png"><img src="Afri%209%20Panels.jpg" alt="Afri waves beside the greeting, Hello there! Which one shall we play today? Below are nine panels: ABC, numbers, puzzles, exploring the world, kindness, cooking, shapes, art, and reading."></picture>
+      <picture><source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="page2-tablet-portrait.png"><source media="(orientation: portrait)" srcset="Page%202%20Potrait%20Afris%209%20Panels.png"><img src="Afri%209%20Panels.jpg" alt="Afri waves beside the greeting, Hello there! Which one shall we play today? Below are nine panels: ABC, numbers, puzzles, exploring the world, kindness, cooking, shapes, art, and reading."></picture>
       <a class="panel-link" style="--x-wide:6%;--y-wide:24.4%;--w-wide:29.4%;--h-wide:22.7%;--x-tall:2.2%;--y-tall:31.4%;--w-tall:32.2%;--h-tall:17.6%;--x-portrait:1.2%;--y-portrait:32.2%;--w-portrait:32%;--h-portrait:17%" href="early-literacy-adventure-map.html" aria-label="Open Early Literacy Adventure Map"></a>
       <a class="panel-link" style="--x-wide:36.2%;--y-wide:24.4%;--w-wide:29%;--h-wide:22.7%;--x-tall:35.2%;--y-tall:31.4%;--w-tall:31.6%;--h-tall:17.6%;--x-portrait:34.7%;--y-portrait:32.2%;--w-portrait:31%;--h-portrait:17%" href="early-math.html" aria-label="Open Early Math"></a>
       <a class="panel-link" style="--x-wide:65.5%;--y-wide:24.4%;--w-wide:30.2%;--h-wide:22.7%;--x-tall:66.4%;--y-tall:31.4%;--w-tall:32%;--h-tall:17.6%;--x-portrait:66.5%;--y-portrait:32.2%;--w-portrait:31.5%;--h-portrait:17%" href="thinking-skills.html" aria-label="Open Thinking Skills"></a>
@@ -468,9 +485,9 @@
       if (!tabletPortrait || !artwork.naturalWidth || !artwork.naturalHeight) return;
 
       const portraitPanels = [
-        [0.012, 0.315, 0.324, 0.135], [0.344, 0.315, 0.314, 0.135], [0.662, 0.315, 0.326, 0.135],
-        [0.012, 0.445, 0.324, 0.130], [0.344, 0.445, 0.314, 0.130], [0.662, 0.445, 0.326, 0.130],
-        [0.012, 0.566, 0.324, 0.132], [0.344, 0.566, 0.314, 0.132], [0.662, 0.566, 0.326, 0.132]
+        [0.047, 0.307, 0.310, 0.143], [0.361, 0.307, 0.296, 0.143], [0.661, 0.307, 0.295, 0.143],
+        [0.047, 0.455, 0.310, 0.149], [0.361, 0.455, 0.296, 0.149], [0.661, 0.455, 0.295, 0.149],
+        [0.047, 0.608, 0.310, 0.148], [0.361, 0.608, 0.296, 0.148], [0.661, 0.608, 0.295, 0.148]
       ];
       const board = artboard.getBoundingClientRect();
       const scale = Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
@@ -486,36 +503,30 @@
       const mobilePortrait = window.matchMedia('(orientation: portrait)').matches;
       if (!mobilePortrait || !artwork.naturalWidth || !artwork.naturalHeight) return;
 
-      const portraitPanels = [
+      const tabletPortrait = artwork.currentSrc.includes('page2-tablet-portrait.png');
+      const portraitPanels = tabletPortrait ? [
+        [0.047, 0.307, 0.310, 0.143], [0.361, 0.307, 0.296, 0.143], [0.661, 0.307, 0.295, 0.143],
+        [0.047, 0.455, 0.310, 0.149], [0.361, 0.455, 0.296, 0.149], [0.661, 0.455, 0.295, 0.149],
+        [0.047, 0.608, 0.310, 0.148], [0.361, 0.608, 0.296, 0.148], [0.661, 0.608, 0.295, 0.148]
+      ] : [
         [0.012, 0.315, 0.324, 0.135], [0.344, 0.315, 0.314, 0.135], [0.662, 0.315, 0.326, 0.135],
         [0.012, 0.445, 0.324, 0.130], [0.344, 0.445, 0.314, 0.130], [0.662, 0.445, 0.326, 0.130],
         [0.012, 0.566, 0.324, 0.132], [0.344, 0.566, 0.314, 0.132], [0.662, 0.566, 0.326, 0.132]
       ];
-      const fullbleedImage = artwork.currentSrc.includes('page2-mobile-portrait-full.png');
-      const imageWidth = fullbleedImage ? 412 : artwork.naturalWidth;
-      const insetX = fullbleedImage ? (artwork.naturalWidth - imageWidth) / 2 : 0;
-      if (fullbleedImage && getComputedStyle(artwork).objectFit === 'cover') {
-        const board = artboard.getBoundingClientRect();
-        const scale = Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
-        const offsetX = (board.width - artwork.naturalWidth * scale) / 2;
-        const offsetY = (board.height - artwork.naturalHeight * scale) / 2;
-        panelLinks.forEach((link, index) => {
-          const [x, y, width, height] = portraitPanels[index];
-          Object.assign(link.style, {
-            left: `${offsetX + (insetX + imageWidth * x) * scale}px`,
-            top: `${offsetY + artwork.naturalHeight * y * scale}px`,
-            width: `${imageWidth * width * scale}px`,
-            height: `${artwork.naturalHeight * height * scale}px`
-          });
-        });
-        return;
-      }
+      const board = artboard.getBoundingClientRect();
+      const scale = Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
+      const drawnWidth = artwork.naturalWidth * scale;
+      const drawnHeight = artwork.naturalHeight * scale;
+      const offsetX = (board.width - drawnWidth) / 2;
+      const offsetY = (board.height - drawnHeight) / 2;
       panelLinks.forEach((link, index) => {
         const [x, y, width, height] = portraitPanels[index];
-        link.style.left = `${(insetX + imageWidth * x) / artwork.naturalWidth * 100}%`;
-        link.style.top = `${y * 100}%`;
-        link.style.width = `${imageWidth * width / artwork.naturalWidth * 100}%`;
-        link.style.height = `${height * 100}%`;
+        Object.assign(link.style, {
+          left: `${offsetX + drawnWidth * x}px`,
+          top: `${offsetY + drawnHeight * y}px`,
+          width: `${drawnWidth * width}px`,
+          height: `${drawnHeight * height}px`
+        });
       });
     }
 
@@ -611,6 +622,7 @@
       pageNav.classList.add('artwork-positioned');
       pageNav.classList.toggle('artwork-hit-areas', Boolean(controlsFit));
       pageNav.classList.toggle('artwork-visible-controls', !controlsFit);
+      pageNav.classList.toggle('tablet-portrait-artwork', imageName === 'page2-tablet-portrait.png');
       Object.assign(pageNav.style, {
         left: `${board.left + (controlsFit ? offsetX : 0)}px`,
         top: `${board.top + (controlsFit ? offsetY : 0)}px`,
