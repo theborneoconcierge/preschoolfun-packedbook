@@ -234,14 +234,17 @@
       .artboard picture, .artboard img { display: block; width: 100%; height: 100%; }
       .artboard img { object-fit: cover !important; object-position: center; }
     }
-    @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
-      .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
-      .artboard {
-        width: min(100dvw, calc(100dvh * 1280 / 853));
-        height: min(100dvh, calc(100dvw * 853 / 1280));
-        aspect-ratio: 1280 / 853;
+    @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) and (min-aspect-ratio: 7 / 4) {
+      .page.app-viewport { place-items: stretch; }
+      .page.app-viewport .artboard {
+        justify-self: stretch;
+        align-self: stretch;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
         margin: 0;
       }
+      .page.app-viewport .artboard img { object-fit: cover !important; object-position: center; }
     }
     @media (orientation: landscape) and (pointer: coarse) and (min-height: 600px) and (max-width: 1239px) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
