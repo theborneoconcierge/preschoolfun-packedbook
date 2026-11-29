@@ -8,7 +8,7 @@
   <script src="home-button.js" defer></script>
   <title>Letter Pop | Preschool Fun-packed Book</title>
   <style>
-    html, body { width: 100%; height: 100%; min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
+    html, body { min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
     .app-viewport { background: #36aef2; }
     .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
     .responsive-artboard img { position: absolute; inset: 0; object-fit: contain; transition: opacity .22s ease; }
@@ -43,6 +43,9 @@
     .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
     .celebration.show { opacity: 1; }
     .celebration canvas { display: block; width: 100%; height: 100%; }
+    .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); transition: transform .15s ease; }
+    .sea-map-control:hover { transform: scale(1.06); }
+    .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -59,6 +62,7 @@
       <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
     </figure>
   </main>
+  <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""><span class="sr-only">Back to Afri’s Adventure Map</span></a>
   <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home">
     <img src="assets/home-button.png" alt="" width="512" height="512" decoding="async">
   </a>
