@@ -32,6 +32,7 @@
       transition: opacity .18s ease, transform .25s cubic-bezier(.2,1.6,.45,1);
     }
     .bubble-status[data-bubble="0"]::after { background: #c9efff; color: #1685d2; }
+    .bubble-status[data-bubble="2"]::after { background: #d9f8df; color: #27a84a; }
     .bubble-status.done::after { opacity: 1; transform: scale(1); }
     .bubble-status::before { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; }
     .bubble-status.pop::before {
@@ -102,6 +103,8 @@
         ] },
         { target: 'C', cx: 938, cy: 310, radius: 155, letters: [
           ['C',869,319],['B',934,309],['G',998,309],['A',893,375],['C',959,369],['D',1021,370]
+        ], pictures: [
+          ['Sun',852,261,46,44],['Bee',1005,263,38,36],['Star',1042,326,32,28]
         ] }
       ];
       const portrait = [
@@ -117,6 +120,8 @@
         ] },
         { cx: 285, cy: 805, radius: 142, letters: [
           ['C',223,806],['B',284,781],['G',346,779],['A',241,856],['C',314,844],['D',369,850]
+        ], pictures: [
+          ['Sun',216,729,48,46],['Bee',399,729,38,40],['Star',418,776,30,28]
         ] }
       ];
       let completed = new Set();
@@ -210,7 +215,7 @@
       }
 
       function baseRoundNeedsTwoAnswers(bubble) {
-        return rounds[bubble].target === 'R' || rounds[bubble].target === 'U';
+        return rounds[bubble].target === 'R' || rounds[bubble].target === 'U' || rounds[bubble].target === 'C';
       }
 
       function layoutTargets() {
@@ -246,8 +251,15 @@
             return;
           }
           const [_, x, y] = round.letters[Number(button.dataset.letterIndex)];
-          const isUpperVInUBubble = rounds[Number(button.dataset.bubble)].target === 'U' && button.dataset.letterIndex === '2';
-          const size = isUpperVInUBubble ? (baseWidth === 1280 ? [62, 60] : [48, 54]) : (baseWidth === 1280 ? [78, 72] : [53, 60]);
+          const target = rounds[Number(button.dataset.bubble)].target;
+          const letterIndex = Number(button.dataset.letterIndex);
+          const isUpperVInUBubble = target === 'U' && letterIndex === 2;
+          const isDistractorNearPictureInCBubble = target === 'C' && (letterIndex === 2 || letterIndex === 5);
+          const size = isUpperVInUBubble
+            ? (baseWidth === 1280 ? [62, 60] : [48, 54])
+            : isDistractorNearPictureInCBubble
+              ? (baseWidth === 1280 ? [62, 58] : [48, 52])
+              : (baseWidth === 1280 ? [78, 72] : [53, 60]);
           button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
           button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
           button.style.width = `${size[0] / baseWidth * 100}%`;
