@@ -27,10 +27,11 @@
     .bubble-status::after {
       content: "♥"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
       width: 14%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%;
-      background: #c9efff; color: #1685d2; font: 900 clamp(22px, 4.5vw, 46px)/1 system-ui, sans-serif;
+      background: #ffe1e7; color: #e53954; font: 900 clamp(22px, 4.5vw, 46px)/1 system-ui, sans-serif;
       box-shadow: 0 3px 10px #173f9a80; opacity: 0; transform: scale(.4);
       transition: opacity .18s ease, transform .25s cubic-bezier(.2,1.6,.45,1);
     }
+    .bubble-status[data-bubble="0"]::after { background: #c9efff; color: #1685d2; }
     .bubble-status.done::after { opacity: 1; transform: scale(1); }
     .bubble-status::before { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; }
     .bubble-status.pop::before {
