@@ -10,9 +10,9 @@
   <title>Letter A — A for Apple | Preschool Fun</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    html, body { margin: 0; overflow: hidden; }
     .card-stage {
-      position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden;
+      display: grid; place-items: center; overflow: hidden;
       background: #75c9f3;
     }
     .card-stage::before {
@@ -26,6 +26,15 @@
       box-shadow: 0 8px 32px rgb(0 0 0 / 24%);
     }
     .card-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .detective-link {
+      position: fixed; z-index: 3; top: 50%; right: max(.5rem, env(safe-area-inset-right, 0px));
+      display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden;
+      border: 3px solid #fff; border-radius: 1rem; background: #fff;
+      box-shadow: 0 3px 12px rgb(0 0 0 / 35%); transform: translateY(-50%); transition: transform .15s ease;
+    }
+    .detective-link:hover { transform: translateY(-50%) scale(1.06); }
+    .detective-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .hit {
       position: absolute; z-index: 1; display: block; border: 0; padding: 0;
       background: transparent; cursor: pointer; border-radius: 1rem;
@@ -42,11 +51,15 @@
       opacity: 0; pointer-events: none; transition: opacity .2s;
     }
     .audio-status.show { opacity: 1; }
+    @media (max-width: 600px) {
+      .detective-link { top: auto; right: max(.75rem, env(safe-area-inset-right, 0px)); bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)); width: 2.5rem; border-radius: .5rem; transform: none; }
+      .detective-link:hover { transform: scale(1.06); }
+    }
     @media (prefers-reduced-motion: reduce) { .audio-status { transition: none; } }
   </style>
 </head>
 <body>
-  <main class="card-stage" aria-label="Letter A flash card">
+  <main class="card-stage app-viewport" aria-label="Letter A flash card">
     <figure class="card-art">
       <img src="letter-a-card.jpg" alt="Uppercase and lowercase A beside a red apple, with Previous and Next buttons">
       <button class="hit audio-hit" type="button" aria-label="Play A for Apple pronunciation" title="Play A for Apple"></button>
@@ -56,6 +69,7 @@
     </figure>
     <audio id="letter-a-audio" src="letter-a-audio.mp3" preload="auto"></audio>
   </main>
+  <a class="detective-link" href="page30.html" aria-label="Open Letter Detectives" title="Letter Detectives"><img src="assets/letter_detectives_icon.png" alt=""><span class="visually-hidden">Letter Detectives</span></a>
   <script>
     const audio = document.getElementById('letter-a-audio');
     const status = document.querySelector('.audio-status');
