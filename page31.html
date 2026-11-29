@@ -8,25 +8,56 @@
   <script src="home-button.js" defer></script>
   <title>Letter Pop | Preschool Fun-packed Book</title>
   <style>
-    html, body { min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
-    .app-viewport { background: #36aef2; }
-    .responsive-artboard { --art-fit-portrait: cover; --art-fit-landscape: cover; }
-    .responsive-artboard img { position: absolute; inset: 0; object-fit: cover; object-position: center; transition: opacity .22s ease; }
-    .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
-    .letter-target {
-      position: absolute; display: grid; place-items: center; border: 0; padding: 0;
-      color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
-      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    html, body { min-width: 0; min-height: 0; margin: 0; overflow: hidden; }
+    .app-viewport {
+      position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr; justify-items: center;
+      gap: clamp(.25rem, 1.4vh, 1rem); overflow: hidden; padding: max(.5rem, env(safe-area-inset-top)) 1rem max(4.25rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(ellipse at 8% 18%, rgb(255 255 255 / 78%) 0 2.5%, transparent 2.8%),
+        radial-gradient(ellipse at 12% 18%, rgb(255 255 255 / 78%) 0 3%, transparent 3.3%),
+        radial-gradient(ellipse at 84% 12%, rgb(255 255 255 / 70%) 0 2.5%, transparent 2.8%),
+        radial-gradient(ellipse at 89% 12%, rgb(255 255 255 / 70%) 0 3%, transparent 3.3%),
+        linear-gradient(to bottom, #43bff5 0 70%, #a9e879 70% 78%, #69c94f 78% 100%);
+      font-family: system-ui, sans-serif;
     }
-    .letter-target:focus-visible { outline: 3px solid #fff; border-radius: 18%; box-shadow: 0 0 0 5px #246dc4; }
-    .letter-target.correct { animation: letter-pop .42s cubic-bezier(.2,1.6,.45,1) both; }
-    .letter-target.wrong { animation: letter-wiggle .32s ease-in-out both; }
-    @keyframes letter-pop { 50% { transform: scale(1.55); filter: drop-shadow(0 0 8px #fff7a4); } }
-    @keyframes letter-wiggle { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
+    .game-header { width: 100%; text-align: center; color: #653a93; text-shadow: 0 2px 0 #fff, 0 4px 0 rgb(31 96 155 / 25%); }
+    .game-title { margin: 0; font-size: clamp(1.65rem, 5.2vh, 3.7rem); font-weight: 1000; line-height: 1; letter-spacing: -.04em; }
+    .game-title .pop-word { color: #f14f93; }
+    .game-instruction { margin: .25rem 0 0; color: #563765; font-size: clamp(.72rem, 1.8vh, 1.05rem); font-weight: 800; text-shadow: 0 1px 0 #fff; }
+    .bubble-board { width: min(100%, 92rem); height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: clamp(.3rem, 2vw, 1.4rem); }
+    .bubble-card {
+      --bubble-size: min(29vw, 66vh, 27rem);
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: var(--bubble-size); height: var(--bubble-size); aspect-ratio: 1; padding: 8%; overflow: visible;
+      border: clamp(5px, .75vw, 10px) solid #fff; border-radius: 50%;
+      background: radial-gradient(circle at 32% 22%, #fff9 0 5%, transparent 17%), radial-gradient(circle at 35% 30%, #ffd5ef 0, #ffc4e9 48%, #eea7dc 100%);
+      box-shadow: inset 0 0 0 3px #aef3ff, inset 0 0 28px #fff9, 0 9px 22px rgb(30 79 113 / 30%);
+    }
+    .bubble-card::before { content: ""; position: absolute; inset: 3%; border: 2px solid rgb(255 255 255 / 52%); border-radius: 50%; pointer-events: none; }
+    .bubble-heading { margin: 0 0 .25rem; color: #593283; font-size: clamp(.8rem, 2.2vw, 1.25rem); line-height: 1; font-weight: 1000; text-shadow: 0 1px #fff; }
+    .choice-grid { width: 100%; min-height: 0; flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(2px, .55vw, 7px); }
+    .letter-target {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0;
+      aspect-ratio: 1 / .9; border: 2px solid #fff; border-radius: clamp(7px, 1vw, 13px); padding: 1px;
+      color: #2f4d79; background: linear-gradient(180deg, #fff 0%, #e8f9ff 100%); cursor: pointer;
+      box-shadow: 0 2px 5px rgb(56 88 137 / 25%); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .letter-target:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); box-shadow: 0 5px 9px rgb(56 88 137 / 25%); }
+    .letter-target:focus-visible { outline: 3px solid #155ba7; outline-offset: 2px; }
+    .choice-letter { color: #2478c6; font-size: clamp(1rem, 3.6vw, 2.25rem); font-weight: 1000; line-height: .9; }
+    .picture-target .choice-icon { font-size: clamp(.95rem, 3vw, 1.8rem); line-height: 1; }
+    .choice-name { max-width: 100%; overflow: hidden; color: #36516e; font-size: clamp(.42rem, .82vw, .67rem); line-height: 1; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .letter-target.correct { animation: letter-pop .42s cubic-bezier(.2,1.6,.45,1) both; background: #dbffe6; }
+    .letter-target.wrong { animation: letter-wiggle .32s ease-in-out both; background: #fff0ec; }
+    .letter-target:disabled { cursor: default; }
+    .bubble-card[data-bubble="0"] { background: radial-gradient(circle at 32% 22%, #fff9 0 5%, transparent 17%), radial-gradient(circle at 35% 30%, #ffd5ef 0, #ffc4e9 48%, #eea7dc 100%); }
+    .bubble-card[data-bubble="1"] { background: radial-gradient(circle at 32% 22%, #fff9 0 5%, transparent 17%), radial-gradient(circle at 35% 30%, #e5d4ff 0, #d5c2ff 48%, #b9a2f3 100%); }
+    .bubble-card[data-bubble="2"] { background: radial-gradient(circle at 32% 22%, #fff9 0 5%, transparent 17%), radial-gradient(circle at 35% 30%, #bdf5ff 0, #9fe8ff 48%, #76cbf4 100%); }
     .bubble-status { position: absolute; inset: 0; pointer-events: none; }
     .bubble-status::after {
       content: "♥"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
-      width: 14%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%;
+      width: 18%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%;
       background: #ffe1e7; color: #e53954; font: 900 clamp(22px, 4.5vw, 46px)/1 system-ui, sans-serif;
       box-shadow: 0 3px 10px #173f9a80; opacity: 0; transform: scale(.4);
       transition: opacity .18s ease, transform .25s cubic-bezier(.2,1.6,.45,1);
@@ -42,12 +73,38 @@
     .bubble-status.pop::after { animation: tick-pop-away .72s ease-in both; }
     @keyframes bubble-pop { 18% { opacity: 1; transform: scale(1.08); } 48% { opacity: 1; transform: scale(1.16); } 100% { opacity: 0; transform: scale(.08); } }
     @keyframes tick-pop-away { 0%, 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.08); } }
+    @keyframes letter-pop { 50% { transform: scale(1.18); filter: drop-shadow(0 0 8px #fff7a4); } }
+    @keyframes letter-wiggle { 25% { transform: translateX(-5px) rotate(-6deg); } 75% { transform: translateX(5px) rotate(6deg); } }
+    @media (orientation: portrait) {
+      .app-viewport { padding-inline: max(.5rem, env(safe-area-inset-left)) max(.5rem, env(safe-area-inset-right)); }
+      .bubble-board { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0; }
+      .bubble-card { --bubble-size: min(86vw, 23vh); }
+      .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (orientation: portrait) and (min-width: 700px) {
+      .bubble-board { width: min(94vw, 70rem); grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .bubble-card { --bubble-size: min(42vw, 37vh, 27rem); }
+      .bubble-card:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .app-viewport { padding-top: max(.25rem, env(safe-area-inset-top)); padding-bottom: max(3.5rem, env(safe-area-inset-bottom)); gap: .15rem; }
+      .game-title { font-size: clamp(1.2rem, 7vh, 2rem); }
+      .game-instruction { margin-top: .1rem; font-size: clamp(.58rem, 2.6vh, .8rem); }
+      .bubble-card { --bubble-size: min(28vw, 60vh); }
+    }
+    @media (orientation: portrait) and (max-height: 700px) {
+      .app-viewport { padding-bottom: max(3.65rem, env(safe-area-inset-bottom)); gap: .1rem; }
+      .game-title { font-size: clamp(1.3rem, 4.3vh, 2rem); }
+      .game-instruction { margin-top: .1rem; font-size: clamp(.56rem, 1.5vh, .75rem); }
+      .bubble-card { --bubble-size: min(84vw, 24vh); }
+    }
+    .game-header.all-done .game-instruction { color: #236534; }
     .celebration { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
     .celebration.show { opacity: 1; }
     .celebration canvas { display: block; width: 100%; height: 100%; }
     .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); transition: transform .15s ease; }
     .sea-map-control:hover { transform: scale(1.06); }
-    .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
+    .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -56,13 +113,11 @@
 </head>
 <body>
   <main class="app-viewport" aria-label="Letter Pop game">
-    <figure class="responsive-artboard" id="artboard">
-      <picture>
-        <source id="landscape-art" media="(orientation: landscape)" srcset="002%20L%20Letter%20Pop.png">
-        <img id="game-art" src="001 P Letter Pop.png" alt="Letter Pop: find the matching letter in each of three bubbles">
-      </picture>
-      <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
-    </figure>
+    <header class="game-header">
+      <h1 class="game-title">Letter <span class="pop-word">Pop!</span></h1>
+      <p class="game-instruction">Find and tap both matching letters in each bubble!</p>
+    </header>
+    <div class="bubble-board" id="bubble-board" aria-label="Letter choices"></div>
   </main>
   <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""><span class="sr-only">Back to Afri’s Adventure Map</span></a>
   <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home">
@@ -78,50 +133,25 @@
   <audio id="wrong-sound-3" src="Letter Detective Wrong 3.mp3" preload="auto"></audio>
   <script>
     (() => {
-      const art = document.getElementById('game-art');
-      const stage = document.getElementById('artboard');
-      const overlay = document.getElementById('game-overlay');
-      const landscapeArt = document.getElementById('landscape-art');
+      const board = document.getElementById('bubble-board');
       const celebration = document.getElementById('celebration');
       const canvas = document.getElementById('fireworks');
       const popSound = document.getElementById('pop-sound');
       const wrongSounds = [1, 2, 3].map(index => document.getElementById(`wrong-sound-${index}`));
       const gameStatus = document.getElementById('game-status');
       const ctx = canvas.getContext('2d');
-      const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
-      const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
       const rounds = [
-        { target: 'R', cx: 395, cy: 310, radius: 155, letters: [
-          ['M',303,325],['R',371,320],['S',436,315],['A',333,378],['R',397,369],['T',463,369]
-        ], pictures: [
-          ['Apple',305,262,52,52],['Star',463,260,42,44],['Rainbow',423,400,58,25],['Clouds',418,426,104,25]
+        { target: 'R', choices: [
+          { label: 'M', letter: true }, { label: 'R', letter: true }, { label: 'S', letter: true }, { label: 'A', letter: true }, { label: 'R', letter: true }, { label: 'T', letter: true },
+          { label: 'Apple', icon: '🍎' }, { label: 'Star', icon: '⭐' }, { label: 'Rainbow', icon: '🌈' }, { label: 'Clouds', icon: '☁️☁️' }
         ] },
-        { target: 'U', cx: 670, cy: 310, radius: 155, letters: [
-          ['B',578,318],['U',645,315],['V',715,310],['U',580,377],['Q',648,369],['T',716,370]
-        ], pictures: [
-          ['Umbrella',578,258,48,40],['Cloud',737,262,48,34],['Chick',754,340,38,44]
+        { target: 'U', choices: [
+          { label: 'B', letter: true }, { label: 'U', letter: true }, { label: 'V', letter: true }, { label: 'U', letter: true }, { label: 'Q', letter: true }, { label: 'T', letter: true },
+          { label: 'Umbrella', icon: '☂️' }, { label: 'Cloud', icon: '☁️' }, { label: 'Chick', icon: '🐤' }
         ] },
-        { target: 'C', cx: 938, cy: 310, radius: 155, letters: [
-          ['C',869,319],['B',934,309],['G',998,309],['A',893,375],['C',959,369],['D',1021,370]
-        ], pictures: [
-          ['Sun',852,261,46,44],['Bee',1005,263,38,36],['Star',1042,326,32,28]
-        ] }
-      ];
-      const portrait = [
-        { cx: 170, cy: 493, radius: 143, letters: [
-          ['M',70,492],['R',139,481],['S',207,479],['A',93,551],['R',160,538],['T',225,536]
-        ], pictures: [
-          ['Apple',72,433,44,44],['Star',239,412,38,38],['Rainbow',199,580,48,24],['Clouds',184,604,100,26]
-        ] },
-        { cx: 401, cy: 493, radius: 143, letters: [
-          ['B',335,483],['U',397,477],['V',466,470],['U',340,539],['Q',411,530],['T',476,522]
-        ], pictures: [
-          ['Umbrella',340,421,42,38],['Cloud',514,431,48,34],['Chick',528,502,36,42]
-        ] },
-        { cx: 285, cy: 805, radius: 142, letters: [
-          ['C',223,806],['B',284,781],['G',346,779],['A',241,856],['C',314,844],['D',369,850]
-        ], pictures: [
-          ['Sun',216,729,48,46],['Bee',399,729,38,40],['Star',418,776,30,28]
+        { target: 'C', choices: [
+          { label: 'C', letter: true }, { label: 'B', letter: true }, { label: 'G', letter: true }, { label: 'A', letter: true }, { label: 'C', letter: true }, { label: 'D', letter: true },
+          { label: 'Sun', icon: '☀️' }, { label: 'Bee', icon: '🐝' }, { label: 'Star', icon: '⭐' }
         ] }
       ];
       let completed = new Set();
@@ -134,41 +164,52 @@
       let audioUnlocked = false;
       const fireworkTimers = [];
       const bubbles = [];
-
+      const gameHeader = document.querySelector('.game-header');
       rounds.forEach((round, bubbleIndex) => {
+        const card = document.createElement('section');
+        card.className = 'bubble-card';
+        card.dataset.bubble = bubbleIndex;
+        card.setAttribute('aria-label', `Find both ${round.target} letters`);
+        const heading = document.createElement('h2');
+        heading.className = 'bubble-heading';
+        heading.textContent = `Find ${round.target}`;
+        const grid = document.createElement('div');
+        grid.className = 'choice-grid';
         const status = document.createElement('span');
         status.className = 'bubble-status';
         status.setAttribute('aria-hidden', 'true');
         status.dataset.bubble = bubbleIndex;
+        card.append(heading, grid, status);
+        board.append(card);
         bubbles.push(status);
-        overlay.append(status);
         correctChoices.set(bubbleIndex, new Set());
-        round.letters.forEach(([letter, x, y], letterIndex) => {
+        round.choices.forEach((choice, choiceIndex) => {
           const button = document.createElement('button');
           button.type = 'button';
-          button.className = 'letter-target';
-          button.textContent = letter;
-          button.dataset.letter = letter;
+          button.className = `letter-target ${choice.letter ? 'letter-choice' : 'picture-target'}`;
           button.dataset.bubble = bubbleIndex;
-          button.dataset.letterIndex = letterIndex;
-          button.dataset.correct = String(letter === round.target);
-          button.setAttribute('aria-label', `Letter ${letter} in bubble ${bubbleIndex + 1}${letter === round.target ? ', correct choice' : ', incorrect choice'}`);
+          button.dataset.choiceIndex = choiceIndex;
+          button.dataset.correct = String(Boolean(choice.letter) && choice.label === round.target);
+          button.setAttribute('aria-label', `${choice.label} in ${round.target} bubble${button.dataset.correct === 'true' ? ', correct choice' : ', incorrect choice'}`);
+          if (choice.letter) {
+            const letter = document.createElement('span');
+            letter.className = 'choice-letter';
+            letter.textContent = choice.label;
+            button.append(letter);
+          } else {
+            const icon = document.createElement('span');
+            icon.className = 'choice-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = choice.icon;
+            const name = document.createElement('span');
+            name.className = 'choice-name';
+            name.textContent = choice.label;
+            button.append(icon, name);
+          }
           button.addEventListener('click', () => choose(button));
-          overlay.append(button);
-        });
-        (round.pictures || []).forEach(([name], pictureIndex) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'letter-target picture-target';
-          button.dataset.bubble = bubbleIndex;
-          button.dataset.pictureIndex = pictureIndex;
-          button.dataset.correct = 'false';
-          button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
-          button.addEventListener('click', () => choose(button));
-          overlay.append(button);
+          grid.append(button);
         });
       });
-
       function playPop() {
         unlockGameAudio();
         try { popSound.currentTime = 0; popSound.volume = .4; popSound.play().catch(() => {}); } catch (_) {}
@@ -202,7 +243,7 @@
           playWrong();
           return;
         }
-        correctChoices.get(bubble).add(button.dataset.letterIndex);
+        correctChoices.get(bubble).add(button.dataset.choiceIndex);
         button.classList.add('correct');
         button.disabled = true;
         playPop();
@@ -210,7 +251,7 @@
         if (correctChoices.get(bubble).size < required) return;
         completed.add(bubble);
         bubbles[bubble].classList.add('done');
-        overlay.querySelectorAll(`[data-bubble="${bubble}"].letter-target`).forEach(item => item.disabled = true);
+        board.querySelectorAll(`[data-bubble="${bubble}"].letter-target`).forEach(item => item.disabled = true);
         if (completed.size === 3) finishRound();
       }
 
@@ -218,67 +259,10 @@
         return rounds[bubble].target === 'R' || rounds[bubble].target === 'U' || rounds[bubble].target === 'C';
       }
 
-      function layoutTargets() {
-        const rect = art.getBoundingClientRect();
-        if (!art.naturalWidth || !art.naturalHeight || !rect.width || !rect.height) return;
-        const isLandscapeArt = art.naturalWidth > art.naturalHeight;
-        const base = isLandscapeArt ? rounds : portrait;
-        const baseWidth = isLandscapeArt ? 1280 : 569;
-        const baseHeight = isLandscapeArt ? 550 : 1280;
-        const bounds = stage.getBoundingClientRect();
-        const scale = Math.max(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
-        const contentWidth = art.naturalWidth * scale;
-        const contentHeight = art.naturalHeight * scale;
-        overlay.style.left = `${rect.left - bounds.left + (rect.width - contentWidth) / 2}px`;
-        overlay.style.top = `${rect.top - bounds.top + (rect.height - contentHeight) / 2}px`;
-        overlay.style.width = `${contentWidth}px`;
-        overlay.style.height = `${contentHeight}px`;
-        bubbles.forEach((node, index) => {
-          const b = base[index];
-          node.style.left = `${(b.cx - b.radius) / baseWidth * 100}%`;
-          node.style.top = `${(b.cy - b.radius) / baseHeight * 100}%`;
-          node.style.width = `${b.radius * 2 / baseWidth * 100}%`;
-          node.style.height = `${b.radius * 2 / baseHeight * 100}%`;
-        });
-        [...overlay.querySelectorAll('.letter-target')].forEach(button => {
-          const round = base[Number(button.dataset.bubble)];
-          if (button.classList.contains('picture-target')) {
-            const [, x, y, width, height] = round.pictures[Number(button.dataset.pictureIndex)];
-            button.style.left = `${(x - width / 2) / baseWidth * 100}%`;
-            button.style.top = `${(y - height / 2) / baseHeight * 100}%`;
-            button.style.width = `${width / baseWidth * 100}%`;
-            button.style.height = `${height / baseHeight * 100}%`;
-            return;
-          }
-          const [_, x, y] = round.letters[Number(button.dataset.letterIndex)];
-          const target = rounds[Number(button.dataset.bubble)].target;
-          const letterIndex = Number(button.dataset.letterIndex);
-          const isUpperVInUBubble = target === 'U' && letterIndex === 2;
-          const isDistractorNearPictureInCBubble = target === 'C' && (letterIndex === 2 || letterIndex === 5);
-          const size = isUpperVInUBubble
-            ? (baseWidth === 1280 ? [62, 60] : [48, 54])
-            : isDistractorNearPictureInCBubble
-              ? (baseWidth === 1280 ? [62, 58] : [48, 52])
-              : (baseWidth === 1280 ? [78, 72] : [53, 60]);
-          button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
-          button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
-          button.style.width = `${size[0] / baseWidth * 100}%`;
-          button.style.height = `${size[1] / baseHeight * 100}%`;
-        });
-      }
-      new ResizeObserver(layoutTargets).observe(stage);
-      art.addEventListener('load', layoutTargets);
-      window.addEventListener('orientationchange', layoutTargets);
-      layoutTargets();
-
       function showPoppedScene() {
-        art.style.opacity = '0';
-        art.addEventListener('load', () => {
-          layoutTargets();
-          requestAnimationFrame(() => { art.style.opacity = '1'; });
-        }, { once: true });
-        landscapeArt.srcset = 'letter-pop-after-landscape.png';
-        art.src = 'letter-pop-after-portrait.png';
+        gameHeader.classList.add('all-done');
+        gameHeader.querySelector('.game-title').textContent = 'You did it!';
+        gameHeader.querySelector('.game-instruction').textContent = 'All three bubbles popped. Great job!';
       }
       function resizeCanvas() {
         const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -377,7 +361,7 @@
         if (roundFinished) return;
         roundFinished = true;
         bubbles.forEach(bubble => bubble.classList.add('pop'));
-        overlay.querySelectorAll('.letter-target').forEach(button => button.disabled = true);
+        board.querySelectorAll('.letter-target').forEach(button => button.disabled = true);
         gameStatus.textContent = 'All three bubbles popped. Great job!';
         clearTimeout(celebrationTimer);
         celebrationTimer = setTimeout(() => {
