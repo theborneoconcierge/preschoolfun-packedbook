@@ -97,6 +97,8 @@
         ] },
         { target: 'U', cx: 670, cy: 310, radius: 155, letters: [
           ['B',578,318],['U',645,315],['V',715,310],['U',580,377],['Q',648,369],['T',716,370]
+        ], pictures: [
+          ['Umbrella',578,258,48,40],['Cloud',737,262,48,34],['Chick',754,340,38,44]
         ] },
         { target: 'C', cx: 938, cy: 310, radius: 155, letters: [
           ['C',869,319],['B',934,309],['G',998,309],['A',893,375],['C',959,369],['D',1021,370]
@@ -110,6 +112,8 @@
         ] },
         { cx: 401, cy: 493, radius: 143, letters: [
           ['B',335,483],['U',397,477],['V',466,470],['U',340,539],['Q',411,530],['T',476,522]
+        ], pictures: [
+          ['Umbrella',340,421,42,38],['Cloud',514,431,48,34],['Chick',528,502,36,42]
         ] },
         { cx: 285, cy: 805, radius: 142, letters: [
           ['C',223,806],['B',284,781],['G',346,779],['A',241,856],['C',314,844],['D',369,850]
@@ -206,7 +210,7 @@
       }
 
       function baseRoundNeedsTwoAnswers(bubble) {
-        return rounds[bubble].target === 'R';
+        return rounds[bubble].target === 'R' || rounds[bubble].target === 'U';
       }
 
       function layoutTargets() {
@@ -242,7 +246,8 @@
             return;
           }
           const [_, x, y] = round.letters[Number(button.dataset.letterIndex)];
-          const size = baseWidth === 1280 ? [78, 72] : [53, 60];
+          const isUpperVInUBubble = rounds[Number(button.dataset.bubble)].target === 'U' && button.dataset.letterIndex === '2';
+          const size = isUpperVInUBubble ? (baseWidth === 1280 ? [62, 60] : [48, 54]) : (baseWidth === 1280 ? [78, 72] : [53, 60]);
           button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
           button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
           button.style.width = `${size[0] / baseWidth * 100}%`;
