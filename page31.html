@@ -10,8 +10,8 @@
   <style>
     html, body { min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
     .app-viewport { background: #36aef2; }
-    .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
-    .responsive-artboard img { position: absolute; inset: 0; object-fit: contain; transition: opacity .22s ease; }
+    .responsive-artboard { --art-fit-portrait: cover; --art-fit-landscape: cover; }
+    .responsive-artboard img { position: absolute; inset: 0; object-fit: cover; object-position: center; transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
     .letter-target {
       position: absolute; display: grid; place-items: center; border: 0; padding: 0;
@@ -226,7 +226,7 @@
         const baseWidth = isLandscapeArt ? 1280 : 569;
         const baseHeight = isLandscapeArt ? 550 : 1280;
         const bounds = stage.getBoundingClientRect();
-        const scale = Math.min(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
+        const scale = Math.max(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
         const contentWidth = art.naturalWidth * scale;
         const contentHeight = art.naturalHeight * scale;
         overlay.style.left = `${rect.left - bounds.left + (rect.width - contentWidth) / 2}px`;
