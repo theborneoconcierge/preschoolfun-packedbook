@@ -25,9 +25,9 @@
     @keyframes letter-wiggle { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
     .bubble-status { position: absolute; inset: 0; pointer-events: none; }
     .bubble-status::after {
-      content: "✓"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
+      content: "♥"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
       width: 14%; aspect-ratio: 1; border: 3px solid white; border-radius: 50%;
-      background: #39c873; color: white; font: 900 clamp(18px, 4vw, 42px)/1 system-ui, sans-serif;
+      background: #c9efff; color: #1685d2; font: 900 clamp(22px, 4.5vw, 46px)/1 system-ui, sans-serif;
       box-shadow: 0 3px 10px #173f9a80; opacity: 0; transform: scale(.4);
       transition: opacity .18s ease, transform .25s cubic-bezier(.2,1.6,.45,1);
     }
@@ -91,6 +91,8 @@
       const rounds = [
         { target: 'R', cx: 395, cy: 310, radius: 155, letters: [
           ['M',303,325],['R',371,320],['S',436,315],['A',333,378],['R',397,369],['T',463,369]
+        ], pictures: [
+          ['Apple',305,262,52,52],['Star',463,260,42,44],['Rainbow',423,400,58,25],['Clouds',418,426,104,25]
         ] },
         { target: 'U', cx: 670, cy: 310, radius: 155, letters: [
           ['B',578,318],['U',645,315],['V',715,310],['U',580,377],['Q',648,369],['T',716,370]
@@ -102,6 +104,8 @@
       const portrait = [
         { cx: 170, cy: 493, radius: 143, letters: [
           ['M',70,492],['R',139,481],['S',207,479],['A',93,551],['R',160,538],['T',225,536]
+        ], pictures: [
+          ['Apple',72,433,44,44],['Star',239,412,38,38],['Rainbow',199,580,48,24],['Clouds',184,604,100,26]
         ] },
         { cx: 401, cy: 493, radius: 143, letters: [
           ['B',335,483],['U',397,477],['V',466,470],['U',340,539],['Q',411,530],['T',476,522]
@@ -111,6 +115,7 @@
         ] }
       ];
       let completed = new Set();
+      const correctChoices = new Map();
       let particles = [];
       let animationFrame = 0;
       let celebrationTimer;
@@ -127,6 +132,7 @@
         status.dataset.bubble = bubbleIndex;
         bubbles.push(status);
         overlay.append(status);
+        correctChoices.set(bubbleIndex, new Set());
         round.letters.forEach(([letter, x, y], letterIndex) => {
           const button = document.createElement('button');
           button.type = 'button';
@@ -135,8 +141,20 @@
           button.dataset.letter = letter;
           button.dataset.bubble = bubbleIndex;
           button.dataset.letterIndex = letterIndex;
-          button.setAttribute('aria-label', `Letter ${letter} in bubble ${bubbleIndex + 1}, target ${round.target}`);
-          button.addEventListener('click', () => choose(button, round.target));
+          button.dataset.correct = String(letter === round.target);
+          button.setAttribute('aria-label', `Letter ${letter} in bubble ${bubbleIndex + 1}${letter === round.target ? ', correct choice' : ', incorrect choice'}`);
+          button.addEventListener('click', () => choose(button));
+          overlay.append(button);
+        });
+        (round.pictures || []).forEach(([name], pictureIndex) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'letter-target picture-target';
+          button.dataset.bubble = bubbleIndex;
+          button.dataset.pictureIndex = pictureIndex;
+          button.dataset.correct = 'false';
+          button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
+          button.addEventListener('click', () => choose(button));
           overlay.append(button);
         });
       });
@@ -164,22 +182,30 @@
       }
       document.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
       document.addEventListener('keydown', unlockGameAudio, { once: true });
-      function choose(button, target) {
+      function choose(button) {
         const bubble = Number(button.dataset.bubble);
         if (completed.has(bubble)) return;
-        if (button.dataset.letter !== target) {
+        if (button.dataset.correct !== 'true') {
           button.classList.remove('wrong');
           void button.offsetWidth;
           button.classList.add('wrong');
           playWrong();
           return;
         }
-        completed.add(bubble);
+        correctChoices.get(bubble).add(button.dataset.letterIndex);
         button.classList.add('correct');
+        button.disabled = true;
+        playPop();
+        const required = baseRoundNeedsTwoAnswers(bubble) ? 2 : 1;
+        if (correctChoices.get(bubble).size < required) return;
+        completed.add(bubble);
         bubbles[bubble].classList.add('done');
         overlay.querySelectorAll(`[data-bubble="${bubble}"].letter-target`).forEach(item => item.disabled = true);
-        playPop();
         if (completed.size === 3) finishRound();
+      }
+
+      function baseRoundNeedsTwoAnswers(bubble) {
+        return rounds[bubble].target === 'R';
       }
 
       function layoutTargets() {
@@ -205,7 +231,16 @@
           node.style.height = `${b.radius * 2 / baseHeight * 100}%`;
         });
         [...overlay.querySelectorAll('.letter-target')].forEach(button => {
-          const [_, x, y] = base[Number(button.dataset.bubble)].letters[Number(button.dataset.letterIndex)];
+          const round = base[Number(button.dataset.bubble)];
+          if (button.classList.contains('picture-target')) {
+            const [, x, y, width, height] = round.pictures[Number(button.dataset.pictureIndex)];
+            button.style.left = `${(x - width / 2) / baseWidth * 100}%`;
+            button.style.top = `${(y - height / 2) / baseHeight * 100}%`;
+            button.style.width = `${width / baseWidth * 100}%`;
+            button.style.height = `${height / baseHeight * 100}%`;
+            return;
+          }
+          const [_, x, y] = round.letters[Number(button.dataset.letterIndex)];
           const size = baseWidth === 1280 ? [78, 72] : [53, 60];
           button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
           button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
