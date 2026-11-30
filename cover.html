@@ -80,7 +80,7 @@
       .activities { grid-template-columns: 1fr; }
     }
     @media (pointer: coarse) and (min-height: 601px) and (orientation: landscape) {
-      .artwork { width: min(100dvw, 216.36dvh); }
+      .artwork { left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; object-position: center; transform: none; }
     }
     @media (pointer: fine) and (min-width: 1101px) and (orientation: landscape) {
       .cover { background: transparent; }
@@ -129,14 +129,14 @@
   <main class="cover app-viewport" id="cover" aria-label="Preschool Fun-packed Book cover">
     <picture>
       <source media="(pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="page1-mobile-landscape-full.png?v=20261024-edge-fix3">
+      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="TabletLandscapePage1.png">
       <source media="(pointer: coarse) and (orientation: portrait) and (min-width: 601px)" srcset="TabletPotraitPage1.png">
       <source media="(display-mode: browser) and (pointer: coarse) and (orientation: portrait) and (max-height: 1000px)" srcset="page1-mobile-portrait-full.png?v=20261026-fullscreen">
       <source media="(max-width: 600px) and (orientation: portrait)" srcset="page1-mobile-portrait-viewport.png?v=20261026-viewport2">
       <source media="(max-width: 1100px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page1-mobile-landscape-full.png?v=20261024-edge-fix3">
       <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="TabletPotraitPage1.png">
-      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
       <source media="(pointer: fine) and (min-width: 1101px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
-      <img class="artwork" id="artwork" src="page1-tablet-landscape.png" alt="A kitten beside books and a chalkboard, beneath the Preschool Fun-packed Book sign and above the Let the FUN begin button">
+      <img class="artwork" id="artwork" src="page1-tablet-landscape.png" alt="A kitten in a garden beneath the Preschool Fun-packed Book sign, with books and a Let the FUN begin button">
     </picture>
     <div class="decorations" id="decorations" aria-hidden="true">
       <span class="butterfly" data-x="185" data-y="285" data-phone-x="140" data-phone-y="280"><svg viewBox="0 0 32 26" aria-hidden="true"><path class="wing wing-left" fill="#ff86b9" stroke="#fff1fa" stroke-width="1.4" d="M16 13C12 7 5 1 2 5c-3 5 2 11 12 10-7 2-9 6-6 8 3 2 7-2 8-7z"/><path class="wing wing-right" fill="#ffd56b" stroke="#fff8d6" stroke-width="1.4" d="M16 13c4-6 11-12 14-8 3 5-2 11-12 10 7 2 9 6 6 8-3 2-7-2-8-7z"/><path d="M16 10v12" stroke="#74406e" stroke-width="1.5" stroke-linecap="round"/><path d="M15 10c-2-4-4-4-5-4m7 4c2-4 4-4 5-4" fill="none" stroke="#74406e" stroke-width="1" stroke-linecap="round"/></svg></span>
@@ -183,12 +183,13 @@
         const sourceWidth = artwork.naturalWidth, sourceHeight = artwork.naturalHeight;
         const fullbleedPortrait = artwork.currentSrc.includes('page1-mobile-portrait-full.png');
         const fullbleedLandscape = artwork.currentSrc.includes('page1-mobile-landscape-full.png');
+        const stretchedTabletArtwork = artwork.currentSrc.includes('TabletPotraitPage1.png') || artwork.currentSrc.includes('TabletLandscapePage1.png');
         const insetX = fullbleedPortrait ? (sourceWidth - 838) / 2 : fullbleedLandscape ? (sourceWidth - 924) / 2 : 0;
         const scale = getComputedStyle(artwork).objectFit === 'cover'
           ? Math.max(box.width / sourceWidth, box.height / sourceHeight)
           : Math.min(box.width / sourceWidth, box.height / sourceHeight);
-        const scaleX = fullbleedLandscape ? box.width / sourceWidth : scale;
-        const scaleY = fullbleedLandscape ? box.height / sourceHeight : scale;
+        const scaleX = stretchedTabletArtwork || fullbleedLandscape ? box.width / sourceWidth : scale;
+        const scaleY = stretchedTabletArtwork || fullbleedLandscape ? box.height / sourceHeight : scale;
         const drawnWidth = sourceWidth * scaleX, drawnHeight = sourceHeight * scaleY;
         const sourceLeft = fullbleedLandscape ? -insetX : -(box.width - drawnWidth) / (2 * scaleX) - (fullbleedPortrait ? insetX : 0);
         const sourceTop = fullbleedLandscape ? 0 : -(box.height - drawnHeight) / (2 * scaleY);
@@ -223,16 +224,19 @@
         const fullbleedPortrait = artwork.currentSrc.includes('page1-mobile-portrait-full.png');
         const fullbleedLandscape = artwork.currentSrc.includes('page1-mobile-landscape-full.png');
         const tabletPortraitArtwork = artwork.currentSrc.includes('TabletPotraitPage1.png');
+        const tabletLandscapeArtwork = artwork.currentSrc.includes('TabletLandscapePage1.png');
         const chromeMobileCover = document.documentElement.classList.contains('android-chrome') && mobileLandscape;
         const artworkXOffset = fullbleedPortrait ? (sourceWidth - 838) / 2 : fullbleedLandscape ? (sourceWidth - 924) / 2 : 0;
         const scale = laptopCover || chromeMobileCover || getComputedStyle(artwork).objectFit === 'cover'
           ? Math.max(box.width / sourceWidth, box.height / sourceHeight)
           : Math.min(box.width / sourceWidth, box.height / sourceHeight);
-        const scaleX = tabletPortraitArtwork || (fullbleedLandscape && !chromeMobileCover) ? box.width / sourceWidth : scale;
-        const scaleY = tabletPortraitArtwork || (fullbleedLandscape && !chromeMobileCover) ? box.height / sourceHeight : scale;
+        const scaleX = tabletPortraitArtwork || tabletLandscapeArtwork || (fullbleedLandscape && !chromeMobileCover) ? box.width / sourceWidth : scale;
+        const scaleY = tabletPortraitArtwork || tabletLandscapeArtwork || (fullbleedLandscape && !chromeMobileCover) ? box.height / sourceHeight : scale;
         const drawnWidth = sourceWidth * scaleX, drawnHeight = sourceHeight * scaleY;
         const offsetX = (box.width - drawnWidth) / 2, offsetY = (box.height - drawnHeight) / 2;
-        const button = tabletPortraitArtwork
+        const button = tabletLandscapeArtwork
+          ? { x1: 1030, y1: 360, x2: 1340, y2: 515 }
+          : tabletPortraitArtwork
           ? { x1: 295, y1: 1040, x2: 800, y2: 1200 }
           : mobilePortrait
           ? { x1: 515, y1: 1000, x2: 805, y2: 1225 }
