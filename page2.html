@@ -274,6 +274,22 @@
       top: max(12px, env(safe-area-inset-top, 0px)) !important;
       bottom: auto !important;
     }
+    .page-nav.mobile-back-ui > a {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgb(255 255 255 / 95%) !important;
+      border-radius: 999px !important;
+      padding: 4px 10px !important;
+      background: linear-gradient(180deg, #1685ff, #0757e8) !important;
+      color: #fff !important;
+      box-shadow: inset 0 1px 2px rgb(255 255 255 / 35%), 0 2px 5px rgb(16 54 105 / 35%) !important;
+      font-size: clamp(13px, 3.4vw, 18px);
+      font-weight: 900;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
     @media (orientation: portrait) {
       html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; overflow: hidden; }
       .page.app-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; max-width: none; margin: 0; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: stretch; }
@@ -728,9 +744,11 @@
       pageNav.classList.toggle('tablet-portrait-artwork', imageName === 'page2-tablet-portrait.png');
       pageNav.classList.toggle('tablet-portrait-ui', imageName === 'TabletPotraitPage2.png');
       pageNav.classList.toggle('tablet-landscape-ui', imageName === 'TabletLandscapePage2.png');
+      const mobileArtwork = /^page2-mobile-(portrait|landscape)(-(full|viewport))?\.png$/.test(imageName);
+      pageNav.classList.toggle('mobile-back-ui', mobileArtwork);
       artboard.classList.toggle('tablet-portrait-fullbleed', imageName === 'TabletPotraitPage2.png');
       artboard.classList.toggle('tablet-landscape-fullbleed', imageName === 'TabletLandscapePage2.png');
-      pageNavControls[0].textContent = imageName === 'TabletPotraitPage2.png' || imageName === 'TabletLandscapePage2.png'
+      pageNavControls[0].textContent = mobileArtwork || imageName === 'TabletPotraitPage2.png' || imageName === 'TabletLandscapePage2.png'
         ? '← Back'
         : '← Back to Page 1';
       Object.assign(pageNav.style, {
