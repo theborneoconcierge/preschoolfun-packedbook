@@ -407,6 +407,7 @@
         const goToPage2 = () => {
           if (!page2NavigationPending) return;
           page2NavigationPending = false;
+          try { sessionStorage.setItem('preschool-page2-navigation', '1'); } catch (_) { /* Navigation remains available. */ }
           window.location.href = 'page2.html';
         };
         if (!playback) { goToPage2(); return; }

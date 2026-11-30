@@ -11,6 +11,18 @@
   <link rel="stylesheet" href="site-skeleton.css">
   <meta name="theme-color" content="#53b9f1">
   <title>Choose a Learning Panel | Preschool Fun-packed Book</title>
+  <script>
+    (() => {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (!isStandalone) return;
+
+      try {
+        const openedFromPage1 = sessionStorage.getItem('preschool-page2-navigation') === '1';
+        sessionStorage.removeItem('preschool-page2-navigation');
+        if (!openedFromPage1) window.location.replace('cover.html');
+      } catch (_) { /* Keep the page usable if browser storage is unavailable. */ }
+    })();
+  </script>
   <style>
     :root { color-scheme: light; font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif; color: #263e73; }
     * { box-sizing: border-box; }
