@@ -254,7 +254,7 @@
       left: max(12px, env(safe-area-inset-left, 0px)) !important;
       right: auto !important;
       top: auto !important;
-      bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 1cm) !important;
     }
     .page-nav.tablet-portrait-ui > .music-toggle {
       left: auto !important;
@@ -730,6 +730,9 @@
       pageNav.classList.toggle('tablet-landscape-ui', imageName === 'TabletLandscapePage2.png');
       artboard.classList.toggle('tablet-portrait-fullbleed', imageName === 'TabletPotraitPage2.png');
       artboard.classList.toggle('tablet-landscape-fullbleed', imageName === 'TabletLandscapePage2.png');
+      pageNavControls[0].textContent = imageName === 'TabletPotraitPage2.png' || imageName === 'TabletLandscapePage2.png'
+        ? '← Back'
+        : '← Back to Page 1';
       Object.assign(pageNav.style, {
         left: `${board.left + (controlsFit ? offsetX : 0)}px`,
         top: `${board.top + (controlsFit ? offsetY : 0)}px`,
