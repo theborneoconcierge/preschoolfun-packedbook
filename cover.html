@@ -80,7 +80,7 @@
       .activities { grid-template-columns: 1fr; }
     }
     @media (pointer: coarse) and (min-height: 601px) and (orientation: landscape) {
-      .artwork { width: min(100dvw, 216.36dvh); }
+      .artwork { width: min(100dvw, 133.333dvh); }
     }
     @media (pointer: fine) and (min-width: 1101px) and (orientation: landscape) {
       .cover { background: transparent; }
@@ -94,10 +94,10 @@
       .artwork { left: 0; top: 0; width: 100dvw; height: 100dvh; object-fit: fill; object-position: center; transform: none; }
     }
     @media (min-width: 601px) and (max-width: 1100px) and (orientation: portrait) {
-      .artwork { width: min(100dvw, 49.22dvh); }
+      .artwork { width: min(100dvw, 75dvh); }
     }
-    @media (pointer: coarse) and (min-width: 601px) and (min-height: 900px) and (orientation: portrait) {
-      .artwork { width: min(100dvw, 49.22dvh); }
+    @media (pointer: coarse) and (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+      .artwork { width: min(100dvw, 75dvh); }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .artwork { left: 0; top: 0; width: 100dvw; height: 100dvh; object-fit: cover; object-position: center; transform: none; }
@@ -129,9 +129,9 @@
       <source media="(display-mode: browser) and (pointer: coarse) and (orientation: portrait) and (max-height: 1000px)" srcset="page1-mobile-portrait-full.png?v=20261026-fullscreen">
       <source media="(max-width: 600px) and (orientation: portrait)" srcset="page1-mobile-portrait-viewport.png?v=20261026-viewport2">
       <source media="(max-width: 1100px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page1-mobile-landscape-full.png?v=20261024-edge-fix3">
-      <source media="(pointer: coarse) and (min-width: 601px) and (min-height: 900px) and (orientation: portrait)" srcset="page1-mobile-portrait-viewport.png">
-      <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="page1-mobile-portrait-viewport.png">
-      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
+      <source media="(pointer: coarse) and (min-width: 700px) and (min-height: 900px) and (orientation: portrait)" srcset="page1-tablet-portrait.png">
+      <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="page1-tablet-portrait.png">
+      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="page1-tablet-landscape-4x3.png">
       <source media="(pointer: fine) and (min-width: 1101px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
       <img class="artwork" id="artwork" src="page1-tablet-landscape.png" alt="A cheerful preschool girl holding her fun-packed book tablet, with a teddy bear, bunny, rainbow playground, toys and a Let the FUN begin button">
     </picture>
@@ -216,9 +216,7 @@
         const mobilePortrait = window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
         const tabletLandscape = window.matchMedia('(pointer: coarse) and (min-height: 601px) and (orientation: landscape)').matches;
         const tabletPortrait = window.matchMedia('(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)').matches
-          || window.matchMedia('(pointer: coarse) and (min-width: 601px) and (min-height: 900px) and (orientation: portrait)').matches;
-        const mobilePortraitArtwork = mobilePortrait
-          || (tabletPortrait && artwork.currentSrc.includes('page1-mobile-portrait-viewport.png'));
+          || window.matchMedia('(pointer: coarse) and (min-width: 700px) and (min-height: 900px) and (orientation: portrait)').matches;
         const fullbleedPortrait = artwork.currentSrc.includes('page1-mobile-portrait-full.png');
         const fullbleedLandscape = artwork.currentSrc.includes('page1-mobile-landscape-full.png');
         const chromeMobileCover = document.documentElement.classList.contains('android-chrome') && mobileLandscape;
@@ -230,14 +228,14 @@
         const scaleY = fullbleedLandscape && !chromeMobileCover ? box.height / sourceHeight : scale;
         const drawnWidth = sourceWidth * scaleX, drawnHeight = sourceHeight * scaleY;
         const offsetX = (box.width - drawnWidth) / 2, offsetY = (box.height - drawnHeight) / 2;
-        const button = mobilePortraitArtwork
+        const button = mobilePortrait
           ? { x1: 515, y1: 1000, x2: 805, y2: 1225 }
           : mobileLandscape
             ? { x1: 560, y1: 205, x2: 720, y2: 322 }
             : tabletPortrait
           ? { x1: 330, y1: 1640, x2: 1205, y2: 1905 }
           : tabletLandscape
-            ? { x1: 850, y1: 388, x2: 1170, y2: 508 }
+            ? { x1: 775, y1: 517, x2: 1120, y2: 706 }
             : sourceHeight > sourceWidth
               ? { x1: 365, y1: 1445, x2: 840, y2: 1705 }
               : { x1: 850, y1: 388, x2: 1170, y2: 508 };
