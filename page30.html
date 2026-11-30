@@ -145,9 +145,6 @@
     const message = document.getElementById('message');
     const music = document.getElementById('music');
     const musicToggle = document.getElementById('musicToggle');
-    const letterSounds = Object.fromEntries(
-      ['K', 'A', 'X', 'B', 'M', 'R', 'T', 'P', 'Q'].map(letter => [letter, new Audio(`letter-${letter.toLowerCase()}-audio.mp3`)])
-    );
     let selected = null;
     let messageTimer;
     let audioContext;
@@ -164,17 +161,7 @@
       ]
     };
     const lastFeedbackSound = { correct: -1, wrong: -1 };
-    Object.values(letterSounds).forEach(sound => { sound.preload = 'auto'; });
     Object.values(feedbackSounds).flat().forEach(sound => { sound.preload = 'auto'; });
-    function playLetterSound(letter) {
-      const sound = letterSounds[letter];
-      if (!sound) return;
-      Object.values(letterSounds).forEach(item => {
-        item.pause();
-        item.currentTime = 0;
-      });
-      sound.play().catch(() => {});
-    }
     function playFeedbackSound(category) {
       const sounds = feedbackSounds[category];
       let index = Math.floor(Math.random() * sounds.length);
@@ -228,7 +215,6 @@
       letters.forEach(item => item.classList.remove('selected'));
       selected = button.dataset.letter;
       button.classList.add('selected');
-      playLetterSound(selected);
       show(`Find a picture that starts with ${selected}!`, '');
     }));
     pictures.forEach(button => button.addEventListener('click', () => {
