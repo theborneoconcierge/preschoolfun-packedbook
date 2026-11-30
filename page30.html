@@ -162,11 +162,6 @@
     };
     const lastFeedbackSound = { correct: -1, wrong: -1 };
     Object.values(feedbackSounds).flat().forEach(sound => { sound.preload = 'auto'; });
-    const letterSounds = Object.fromEntries(['K','A','X','B','M','R','T','P','Q'].map(letter => {
-      const sound = new Audio(`letter-${letter.toLowerCase()}-audio.mp3`);
-      sound.preload = 'auto';
-      return [letter, sound];
-    }));
     function playFeedbackSound(category) {
       const sounds = feedbackSounds[category];
       let index = Math.floor(Math.random() * sounds.length);
@@ -177,12 +172,6 @@
       const sound = sounds[index];
       sound.currentTime = 0;
       sound.play().catch(() => {});
-    }
-    function playMatchedLetterSound(letter) {
-      const sound = letterSounds[letter];
-      sound.currentTime = 0;
-      sound.onended = () => playFeedbackSound('correct');
-      sound.play().catch(() => playFeedbackSound('correct'));
     }
     function show(text, kind) {
       message.textContent = text;
@@ -242,7 +231,7 @@
         show(`That's right! ${selected} is for ${name}!`, 'good');
         button.classList.add('correct');
         setTimeout(() => button.classList.remove('correct'), 1100);
-        playMatchedLetterSound(selected);
+        playFeedbackSound('correct');
         selected = null;
         letters.forEach(item => item.classList.remove('selected'));
       } else {
