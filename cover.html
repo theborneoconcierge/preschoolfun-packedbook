@@ -80,7 +80,7 @@
       .activities { grid-template-columns: 1fr; }
     }
     @media (pointer: coarse) and (min-height: 601px) and (orientation: landscape) {
-      .artwork { width: min(100dvw, 133.333dvh); }
+      .artwork { width: min(100dvw, 216.36dvh); }
     }
     @media (pointer: fine) and (min-width: 1101px) and (orientation: landscape) {
       .cover { background: transparent; }
@@ -134,7 +134,7 @@
       <source media="(max-width: 600px) and (orientation: portrait)" srcset="page1-mobile-portrait-viewport.png?v=20261026-viewport2">
       <source media="(max-width: 1100px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page1-mobile-landscape-full.png?v=20261024-edge-fix3">
       <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="TabletPotraitPage1.png">
-      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="page1-tablet-landscape-4x3.png">
+      <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
       <source media="(pointer: fine) and (min-width: 1101px) and (orientation: landscape)" srcset="page1-tablet-landscape.png">
       <img class="artwork" id="artwork" src="page1-tablet-landscape.png" alt="A kitten beside books and a chalkboard, beneath the Preschool Fun-packed Book sign and above the Let the FUN begin button">
     </picture>
@@ -241,7 +241,7 @@
             : tabletPortrait
           ? { x1: 330, y1: 1640, x2: 1205, y2: 1905 }
           : tabletLandscape
-            ? { x1: 775, y1: 517, x2: 1120, y2: 706 }
+            ? { x1: 850, y1: 388, x2: 1170, y2: 508 }
             : sourceHeight > sourceWidth
               ? { x1: 365, y1: 1445, x2: 840, y2: 1705 }
               : { x1: 850, y1: 388, x2: 1170, y2: 508 };
