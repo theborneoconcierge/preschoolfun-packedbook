@@ -76,6 +76,27 @@
       .target.picture[data-match="T"] { left: 64.8% !important; top: 75.4% !important; width: 7.4% !important; height: 19.5% !important; }
       .target.picture[data-match="Q"] { left: 81% !important; top: 66% !important; width: 9.5% !important; height: 24.5% !important; }
     }
+    @media (pointer: coarse) and (orientation: landscape) and (max-width: 900px) {
+      .target.letter[data-letter="K"] { left: 15.5% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
+      .target.letter[data-letter="A"] { left: 21.8% !important; top: 51.5% !important; width: 5.4% !important; height: 14% !important; }
+      .target.letter[data-letter="X"] { left: 28% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
+      .target.letter[data-letter="B"] { left: 34.2% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
+      .target.letter[data-letter="M"] { left: 40.2% !important; top: 51.5% !important; width: 5.5% !important; height: 14% !important; }
+      .target.letter[data-letter="R"] { left: 18.3% !important; top: 67.8% !important; width: 4.7% !important; height: 15.2% !important; }
+      .target.letter[data-letter="T"] { left: 24.5% !important; top: 67.8% !important; width: 5% !important; height: 15.2% !important; }
+      .target.letter[data-letter="P"] { left: 30.8% !important; top: 67.8% !important; width: 5% !important; height: 15.2% !important; }
+      .target.letter[data-letter="Q"] { left: 36.8% !important; top: 67.8% !important; width: 5.6% !important; height: 15.2% !important; }
+      .target.picture[data-match="K"] { left: 51.8% !important; top: 49.4% !important; width: 5.1% !important; height: 13.6% !important; }
+      .target.picture[data-match="R"] { left: 59.5% !important; top: 50.7% !important; width: 7.8% !important; height: 12% !important; }
+      .target.picture[aria-label="Monkey"] { left: 69.2% !important; top: 49.6% !important; width: 6% !important; height: 15.5% !important; }
+      .target.picture[data-match="A"] { left: 77% !important; top: 50% !important; width: 5.7% !important; height: 14% !important; }
+      .target.picture[data-match="B"] { left: 60.3% !important; top: 64.7% !important; width: 5.9% !important; height: 12.5% !important; }
+      .target.picture[data-match="E"] { left: 49.5% !important; top: 66.4% !important; width: 8.9% !important; height: 16% !important; }
+      .target.picture[data-match="P"] { left: 70.2% !important; top: 62.8% !important; width: 6.5% !important; height: 12.5% !important; }
+      .target.picture[data-match="X"] { left: 71.3% !important; top: 75.4% !important; width: 6.7% !important; height: 8.5% !important; }
+      .target.picture[data-match="T"] { left: 64.2% !important; top: 74.8% !important; width: 6.4% !important; height: 10.5% !important; }
+      .target.picture[data-match="Q"] { left: 79.2% !important; top: 65.1% !important; width: 7% !important; height: 19.2% !important; }
+    }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
@@ -84,6 +105,7 @@
   <main class="game app-viewport" aria-label="Letter Detectives matching game">
     <figure class="art" aria-label="Tap a letter, then tap the picture that starts with it">
       <picture>
+        <source media="(pointer: coarse) and (orientation: landscape) and (max-width: 900px)" srcset="LetterDetectiveMobileLandscape.png">
         <source media="(orientation: portrait)" srcset="letter-detectives-portrait-mobile.png">
         <img src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
       </picture>
@@ -123,6 +145,9 @@
     const message = document.getElementById('message');
     const music = document.getElementById('music');
     const musicToggle = document.getElementById('musicToggle');
+    const letterSounds = Object.fromEntries(
+      ['K', 'A', 'X', 'B', 'M', 'R', 'T', 'P', 'Q'].map(letter => [letter, new Audio(`letter-${letter.toLowerCase()}-audio.mp3`)])
+    );
     let selected = null;
     let messageTimer;
     let audioContext;
@@ -139,7 +164,17 @@
       ]
     };
     const lastFeedbackSound = { correct: -1, wrong: -1 };
+    Object.values(letterSounds).forEach(sound => { sound.preload = 'auto'; });
     Object.values(feedbackSounds).flat().forEach(sound => { sound.preload = 'auto'; });
+    function playLetterSound(letter) {
+      const sound = letterSounds[letter];
+      if (!sound) return;
+      Object.values(letterSounds).forEach(item => {
+        item.pause();
+        item.currentTime = 0;
+      });
+      sound.play().catch(() => {});
+    }
     function playFeedbackSound(category) {
       const sounds = feedbackSounds[category];
       let index = Math.floor(Math.random() * sounds.length);
@@ -193,6 +228,7 @@
       letters.forEach(item => item.classList.remove('selected'));
       selected = button.dataset.letter;
       button.classList.add('selected');
+      playLetterSound(selected);
       show(`Find a picture that starts with ${selected}!`, '');
     }));
     pictures.forEach(button => button.addEventListener('click', () => {
