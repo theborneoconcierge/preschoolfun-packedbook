@@ -744,7 +744,9 @@
       pageNav.classList.toggle('tablet-portrait-artwork', imageName === 'page2-tablet-portrait.png');
       pageNav.classList.toggle('tablet-portrait-ui', imageName === 'TabletPotraitPage2.png');
       pageNav.classList.toggle('tablet-landscape-ui', imageName === 'TabletLandscapePage2.png');
-      const mobileArtwork = /^page2-mobile-(portrait|landscape)(-(full|viewport))?\.png$/.test(imageName);
+      const mobileArtwork = /^page2-mobile-(portrait|landscape)(-(full|viewport))?\.png$/.test(imageName)
+        || imageName === 'Page 2 Potrait Afris 9 Panels.png'
+        || imageName === 'Afri 9 Panels Portrait.png';
       pageNav.classList.toggle('mobile-back-ui', mobileArtwork);
       artboard.classList.toggle('tablet-portrait-fullbleed', imageName === 'TabletPotraitPage2.png');
       artboard.classList.toggle('tablet-landscape-fullbleed', imageName === 'TabletLandscapePage2.png');
