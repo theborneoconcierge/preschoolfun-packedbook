@@ -141,6 +141,7 @@
         aspect-ratio: auto;
       }
       .artboard img { object-fit: contain; object-position: center; }
+      .page.app-viewport .artboard.tablet-landscape-fullbleed img { object-fit: fill !important; }
       .page-nav.artwork-hit-areas > a,
       .page-nav.artwork-hit-areas > .music-toggle {
         border: 1px solid rgb(255 255 255 / 95%) !important;
@@ -230,7 +231,9 @@
       padding: 0 !important;
     }
     .page-nav.tablet-portrait-ui > a,
-    .page-nav.tablet-portrait-ui > .music-toggle {
+    .page-nav.tablet-portrait-ui > .music-toggle,
+    .page-nav.tablet-landscape-ui > a,
+    .page-nav.tablet-landscape-ui > .music-toggle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -254,6 +257,18 @@
       bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
     }
     .page-nav.tablet-portrait-ui > .music-toggle {
+      left: auto !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      top: max(12px, env(safe-area-inset-top, 0px)) !important;
+      bottom: auto !important;
+    }
+    .page-nav.tablet-landscape-ui > a {
+      left: max(12px, env(safe-area-inset-left, 0px)) !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .page-nav.tablet-landscape-ui > .music-toggle {
       left: auto !important;
       right: max(12px, env(safe-area-inset-right, 0px)) !important;
       top: max(12px, env(safe-area-inset-top, 0px)) !important;
@@ -309,6 +324,17 @@
         margin: 0;
       }
     }
+    @media (orientation: landscape) and (pointer: coarse) and (min-height: 601px) {
+      .artboard.tablet-landscape-fullbleed {
+        justify-self: stretch;
+        align-self: stretch;
+        width: 100dvw;
+        height: 100dvh;
+        margin: 0;
+        aspect-ratio: auto;
+      }
+      .artboard.tablet-landscape-fullbleed img { object-fit: fill !important; object-position: center; }
+    }
   </style>
 </head>
 <body class="home-page">
@@ -316,8 +342,8 @@
     <figure class="artboard" aria-label="Afri's nine learning panels">
       <picture>
         <source media="(pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="page2-mobile-landscape-viewport.png">
+        <source media="(pointer: coarse) and (min-height: 601px) and (orientation: landscape)" srcset="TabletLandscapePage2.png">
         <source media="(max-width: 1023px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page2-mobile-landscape-viewport.png">
-        <source media="(pointer: coarse) and (min-height: 600px) and (orientation: landscape)" srcset="page2-tablet-landscape.png">
         <source media="(pointer: fine) and (min-width: 1240px) and (orientation: landscape)" srcset="page2-laptop.png">
         <source media="(pointer: coarse) and (min-width: 768px) and (orientation: portrait)" srcset="TabletPotraitPage2.png">
         <source media="(min-width: 768px) and (max-width: 1239px) and (min-height: 900px) and (orientation: portrait)" srcset="TabletPotraitPage2.png">
@@ -501,7 +527,11 @@
           for (const property of ['left', 'top', 'width', 'height']) link.style.removeProperty(property);
         }
         if (tabletLandscape) {
-          const tabletPanels = [
+          const tabletPanels = artwork.currentSrc.includes('TabletLandscapePage2.png') ? [
+            [0.275, 0.321, 0.153, 0.199], [0.426, 0.321, 0.150, 0.199], [0.574, 0.321, 0.153, 0.199],
+            [0.275, 0.514, 0.153, 0.190], [0.426, 0.514, 0.150, 0.190], [0.574, 0.514, 0.153, 0.190],
+            [0.275, 0.702, 0.153, 0.190], [0.426, 0.702, 0.150, 0.190], [0.574, 0.702, 0.153, 0.190]
+          ] : [
             [0.146, 0.291, 0.247, 0.168], [0.397, 0.291, 0.252, 0.168], [0.652, 0.291, 0.239, 0.168],
             [0.144, 0.463, 0.249, 0.169], [0.396, 0.463, 0.253, 0.169], [0.652, 0.463, 0.239, 0.169],
             [0.140, 0.638, 0.253, 0.182], [0.397, 0.638, 0.253, 0.182], [0.652, 0.638, 0.239, 0.182]
@@ -604,6 +634,7 @@
 
     function placeMobileLandscapePanelLinks() {
       const artworkFile = decodeURIComponent(artwork.currentSrc.split('/').pop().split('?')[0]);
+      if (artworkFile === 'TabletLandscapePage2.png') return;
       if (artworkFile === 'Afri 9 Panels.jpg') {
         for (const link of panelLinks) {
           for (const property of ['left', 'top', 'width', 'height']) link.style.removeProperty(property);
@@ -696,7 +727,9 @@
       pageNav.classList.toggle('artwork-visible-controls', !controlsFit);
       pageNav.classList.toggle('tablet-portrait-artwork', imageName === 'page2-tablet-portrait.png');
       pageNav.classList.toggle('tablet-portrait-ui', imageName === 'TabletPotraitPage2.png');
+      pageNav.classList.toggle('tablet-landscape-ui', imageName === 'TabletLandscapePage2.png');
       artboard.classList.toggle('tablet-portrait-fullbleed', imageName === 'TabletPotraitPage2.png');
+      artboard.classList.toggle('tablet-landscape-fullbleed', imageName === 'TabletLandscapePage2.png');
       Object.assign(pageNav.style, {
         left: `${board.left + (controlsFit ? offsetX : 0)}px`,
         top: `${board.top + (controlsFit ? offsetY : 0)}px`,
