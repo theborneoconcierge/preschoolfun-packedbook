@@ -229,6 +229,36 @@
       height: 5.4% !important;
       padding: 0 !important;
     }
+    .page-nav.tablet-portrait-ui > a,
+    .page-nav.tablet-portrait-ui > .music-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      border: 1px solid rgb(255 255 255 / 95%) !important;
+      border-radius: 999px !important;
+      padding: 10px 18px !important;
+      background: linear-gradient(180deg, #1685ff, #0757e8) !important;
+      color: #fff !important;
+      box-shadow: inset 0 1px 2px rgb(255 255 255 / 35%), 0 2px 5px rgb(16 54 105 / 35%) !important;
+      font-size: clamp(14px, 1.8vw, 22px);
+      font-weight: 900;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-nav.tablet-portrait-ui > a {
+      left: max(12px, env(safe-area-inset-left, 0px)) !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .page-nav.tablet-portrait-ui > .music-toggle {
+      left: auto !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      top: max(12px, env(safe-area-inset-top, 0px)) !important;
+      bottom: auto !important;
+    }
     @media (orientation: portrait) {
       html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; overflow: hidden; }
       .page.app-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; max-width: none; margin: 0; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: stretch; }
@@ -245,6 +275,7 @@
       }
       .artboard picture, .artboard img { display: block; width: 100%; height: 100%; }
       .artboard img { object-fit: cover !important; object-position: center; }
+      .page.app-viewport .artboard.tablet-portrait-fullbleed img { object-fit: fill !important; }
     }
     @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) and (min-aspect-ratio: 7 / 4) {
       .page.app-viewport { place-items: stretch; }
@@ -288,8 +319,9 @@
         <source media="(max-width: 1023px) and (min-aspect-ratio: 7 / 4) and (orientation: landscape)" srcset="page2-mobile-landscape-viewport.png">
         <source media="(pointer: coarse) and (min-height: 600px) and (orientation: landscape)" srcset="page2-tablet-landscape.png">
         <source media="(pointer: fine) and (min-width: 1240px) and (orientation: landscape)" srcset="page2-laptop.png">
-        <source media="(pointer: coarse) and (min-width: 768px) and (min-height: 900px) and (orientation: portrait)" srcset="page2-tablet-portrait.png">
-        <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="page2-tablet-portrait.png">
+        <source media="(pointer: coarse) and (min-width: 768px) and (orientation: portrait)" srcset="TabletPotraitPage2.png">
+        <source media="(min-width: 768px) and (max-width: 1239px) and (min-height: 900px) and (orientation: portrait)" srcset="TabletPotraitPage2.png">
+        <source media="(min-width: 601px) and (max-width: 1100px) and (orientation: portrait)" srcset="TabletPotraitPage2.png">
         <source media="(orientation: portrait)" srcset="Page%202%20Potrait%20Afris%209%20Panels.png">
         <img src="Afri%209%20Panels.jpg" alt="Afri waves beside the greeting, Hello there! Which one shall we play today? Below are nine panels: ABC, numbers, puzzles, exploring the world, kindness, cooking, shapes, art, and reading.">
       </picture>
@@ -413,7 +445,7 @@
       </span>
     </figure>
     <nav class="page-nav" aria-label="Page navigation">
-      <a href="cover.html">← Back</a>
+      <a href="cover.html">← Back to Page 1</a>
       <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="Turn background music on">♫ Music: Off</button>
     </nav>
 
@@ -531,7 +563,13 @@
       if (!mobilePortrait || !artwork.naturalWidth || !artwork.naturalHeight) return;
 
       const tabletPortrait = artwork.currentSrc.includes('page2-tablet-portrait.png');
-      const portraitPanels = tabletPortrait ? [
+      const newTabletPortrait = artwork.currentSrc.includes('TabletPotraitPage2.png');
+      const newTabletPanels = [
+        [0.105, 0.326, 0.266, 0.135], [0.375, 0.326, 0.255, 0.135], [0.628, 0.326, 0.264, 0.135],
+        [0.105, 0.463, 0.266, 0.143], [0.375, 0.463, 0.255, 0.143], [0.628, 0.463, 0.264, 0.143],
+        [0.105, 0.608, 0.266, 0.136], [0.375, 0.608, 0.255, 0.136], [0.628, 0.608, 0.264, 0.136]
+      ];
+      const portraitPanels = newTabletPortrait ? newTabletPanels : tabletPortrait ? [
         [0.047, 0.307, 0.310, 0.143], [0.361, 0.307, 0.296, 0.143], [0.661, 0.307, 0.295, 0.143],
         [0.047, 0.455, 0.310, 0.149], [0.361, 0.455, 0.296, 0.149], [0.661, 0.455, 0.295, 0.149],
         [0.047, 0.608, 0.310, 0.148], [0.361, 0.608, 0.296, 0.148], [0.661, 0.608, 0.295, 0.148]
@@ -540,6 +578,13 @@
         [0.012, 0.445, 0.324, 0.130], [0.344, 0.445, 0.314, 0.130], [0.662, 0.445, 0.326, 0.130],
         [0.012, 0.566, 0.324, 0.132], [0.344, 0.566, 0.314, 0.132], [0.662, 0.566, 0.326, 0.132]
       ];
+      if (newTabletPortrait) {
+        panelLinks.forEach((link, index) => {
+          const [x, y, width, height] = portraitPanels[index];
+          Object.assign(link.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${width * 100}%`, height: `${height * 100}%` });
+        });
+        return;
+      }
       const board = artboard.getBoundingClientRect();
       const scale = Math.max(board.width / artwork.naturalWidth, board.height / artwork.naturalHeight);
       const drawnWidth = artwork.naturalWidth * scale;
@@ -650,6 +695,8 @@
       pageNav.classList.toggle('artwork-hit-areas', Boolean(controlsFit));
       pageNav.classList.toggle('artwork-visible-controls', !controlsFit);
       pageNav.classList.toggle('tablet-portrait-artwork', imageName === 'page2-tablet-portrait.png');
+      pageNav.classList.toggle('tablet-portrait-ui', imageName === 'TabletPotraitPage2.png');
+      artboard.classList.toggle('tablet-portrait-fullbleed', imageName === 'TabletPotraitPage2.png');
       Object.assign(pageNav.style, {
         left: `${board.left + (controlsFit ? offsetX : 0)}px`,
         top: `${board.top + (controlsFit ? offsetY : 0)}px`,
