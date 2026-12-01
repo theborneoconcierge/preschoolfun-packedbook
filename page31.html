@@ -7,10 +7,34 @@
   <link rel="stylesheet" href="site-skeleton.css">
   <script src="home-button.js" defer></script>
   <title>Letter Pop | Preschool Fun-packed Book</title>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const updateViewport = () => {
+        const viewport = window.visualViewport;
+        root.style.setProperty('--visible-vw', `${viewport?.width || root.clientWidth || window.innerWidth}px`);
+        root.style.setProperty('--visible-vh', `${viewport?.height || root.clientHeight || window.innerHeight}px`);
+      };
+      const refreshViewport = () => {
+        updateViewport();
+        requestAnimationFrame(updateViewport);
+        [80, 240, 600].forEach(delay => window.setTimeout(updateViewport, delay));
+      };
+      refreshViewport();
+      window.addEventListener('resize', refreshViewport, { passive: true });
+      window.visualViewport?.addEventListener('resize', refreshViewport, { passive: true });
+      window.visualViewport?.addEventListener('scroll', refreshViewport, { passive: true });
+      window.addEventListener('orientationchange', refreshViewport, { passive: true });
+      window.addEventListener('pageshow', refreshViewport, { passive: true });
+      window.screen.orientation?.addEventListener?.('change', refreshViewport);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshViewport(); }, { passive: true });
+      window.matchMedia('(orientation: portrait)').addEventListener?.('change', refreshViewport);
+    })();
+  </script>
   <style>
     html, body { min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
-    .app-viewport { background: #36aef2; }
-    .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
+    .app-viewport { width: var(--visible-vw, 100vw); height: var(--visible-vh, 100dvh); background: #36aef2; }
+    .responsive-artboard { --art-fit-portrait: fill; --art-fit-landscape: fill; }
     .responsive-artboard img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
     .letter-target {
@@ -230,11 +254,10 @@
         const baseWidth = isLandscapeArt ? 1280 : 838;
         const baseHeight = isLandscapeArt ? 550 : 1877;
         const bounds = stage.getBoundingClientRect();
-        const scale = Math.min(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
-        const contentWidth = art.naturalWidth * scale;
-        const contentHeight = art.naturalHeight * scale;
-        overlay.style.left = `${rect.left - bounds.left + (rect.width - contentWidth) / 2}px`;
-        overlay.style.top = `${rect.top - bounds.top + (rect.height - contentHeight) / 2}px`;
+        const contentWidth = rect.width;
+        const contentHeight = rect.height;
+        overlay.style.left = `${rect.left - bounds.left}px`;
+        overlay.style.top = `${rect.top - bounds.top}px`;
         overlay.style.width = `${contentWidth}px`;
         overlay.style.height = `${contentHeight}px`;
         bubbles.forEach((node, index) => {
