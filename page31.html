@@ -34,7 +34,7 @@
   <style>
     html, body { min-width: 0; margin: 0; overflow: hidden; background: #36aef2; }
     .app-viewport { width: var(--visible-vw, 100vw); height: var(--visible-vh, 100dvh); background: #36aef2; }
-    .responsive-artboard { --art-fit-portrait: fill; --art-fit-landscape: fill; }
+    .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
     .responsive-artboard img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
     .letter-target {
@@ -85,7 +85,7 @@
   <main class="app-viewport" aria-label="Letter Pop game">
     <figure class="responsive-artboard" id="artboard">
       <picture>
-        <source id="landscape-art" media="(orientation: landscape)" srcset="002%20L%20Letter%20Pop.png">
+        <source id="landscape-art" media="(orientation: landscape)" srcset="MobileLandscapePage31.png">
         <img id="game-art" src="MobilePortraitPage31.png" alt="Letter Pop: find the matching letter in each of three bubbles">
       </picture>
       <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
@@ -121,20 +121,20 @@
       const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
       const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
       const rounds = [
-        { target: 'R', cx: 395, cy: 310, radius: 155, letters: [
-          ['M',303,325],['R',371,320],['S',436,315],['A',333,378],['R',397,369],['T',463,369]
+        { target: 'R', cx: 294, cy: 228, radius: 89, letters: [
+          ['M',246,230],['R',287,229],['S',329,229],['A',263,268],['R',302,266],['T',341,266]
         ], pictures: [
-          ['Apple',305,262,52,52],['Star',463,260,42,44],['Rainbow',423,400,58,25],['Clouds',418,426,104,25]
+          ['Apple',244,198,38,44],['Star',347,198,40,42],['Rainbow',296,296,55,28],['Clouds',296,300,50,24]
         ] },
-        { target: 'U', cx: 670, cy: 310, radius: 155, letters: [
-          ['B',578,318],['U',645,315],['V',715,310],['U',580,377],['Q',648,369],['T',716,370]
+        { target: 'U', cx: 493, cy: 228, radius: 88, letters: [
+          ['B',426,233],['U',465,229],['V',503,229],['U',425,270],['Q',467,269],['T',505,267]
         ], pictures: [
-          ['Umbrella',578,258,48,40],['Cloud',737,262,48,34],['Chick',754,340,38,44]
+          ['Umbrella',424,199,42,46],['Cloud',526,198,43,36],['Chick',536,250,38,46]
         ] },
-        { target: 'C', cx: 938, cy: 310, radius: 155, letters: [
-          ['C',869,319],['B',934,309],['G',998,309],['A',893,375],['C',959,369],['D',1021,370]
+        { target: 'C', cx: 666, cy: 228, radius: 88, letters: [
+          ['C',603,233],['B',643,230],['G',681,229],['A',628,270],['C',669,269],['D',705,267]
         ], pictures: [
-          ['Sun',852,261,46,44],['Bee',1005,263,38,36],['Star',1042,326,32,28]
+          ['Sun',604,198,43,44],['Bee',709,198,38,40],['Star',718,235,34,30]
         ] }
       ];
       const portrait = [
@@ -251,13 +251,14 @@
         if (!art.naturalWidth || !art.naturalHeight || !rect.width || !rect.height) return;
         const isLandscapeArt = art.naturalWidth > art.naturalHeight;
         const base = isLandscapeArt ? rounds : portrait;
-        const baseWidth = isLandscapeArt ? 1280 : 838;
-        const baseHeight = isLandscapeArt ? 550 : 1877;
+        const baseWidth = isLandscapeArt ? 924 : 838;
+        const baseHeight = isLandscapeArt ? 412 : 1877;
         const bounds = stage.getBoundingClientRect();
-        const contentWidth = rect.width;
-        const contentHeight = rect.height;
-        overlay.style.left = `${rect.left - bounds.left}px`;
-        overlay.style.top = `${rect.top - bounds.top}px`;
+        const scale = Math.min(rect.width / art.naturalWidth, rect.height / art.naturalHeight);
+        const contentWidth = art.naturalWidth * scale;
+        const contentHeight = art.naturalHeight * scale;
+        overlay.style.left = `${rect.left - bounds.left + (rect.width - contentWidth) / 2}px`;
+        overlay.style.top = `${rect.top - bounds.top + (rect.height - contentHeight) / 2}px`;
         overlay.style.width = `${contentWidth}px`;
         overlay.style.height = `${contentHeight}px`;
         bubbles.forEach((node, index) => {
@@ -282,11 +283,13 @@
           const letterIndex = Number(button.dataset.letterIndex);
           const isUpperVInUBubble = target === 'U' && letterIndex === 2;
           const isDistractorNearPictureInCBubble = target === 'C' && (letterIndex === 2 || letterIndex === 5);
-          const size = isUpperVInUBubble
-            ? (baseWidth === 1280 ? [62, 60] : [48, 54])
-            : isDistractorNearPictureInCBubble
-              ? (baseWidth === 1280 ? [62, 58] : [48, 52])
-              : (baseWidth === 1280 ? [78, 72] : [53, 60]);
+          const size = isLandscapeArt
+            ? (isUpperVInUBubble || isDistractorNearPictureInCBubble ? [42, 40] : [46, 44])
+            : isUpperVInUBubble
+              ? [48, 54]
+              : isDistractorNearPictureInCBubble
+                ? [48, 52]
+                : [53, 60];
           button.style.left = `${(x - size[0] / 2) / baseWidth * 100}%`;
           button.style.top = `${(y - size[1] / 2) / baseHeight * 100}%`;
           button.style.width = `${size[0] / baseWidth * 100}%`;
