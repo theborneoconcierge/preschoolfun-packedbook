@@ -12,11 +12,11 @@
     .app-viewport { background: #36aef2; }
     .full-viewport-art img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
-    .apple-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; transform: translateY(-3mm); }
-    .apple-x.show { display: grid; animation: apple-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
-    @media (orientation: landscape) { .apple-x { font-size: clamp(21px, 3.6vw, 39px); transform: translateY(0); } .apple-x.show { animation-name: apple-x-pop-landscape; } }
-    @keyframes apple-x-pop { 0% { opacity: 0; transform: translateY(-3mm) scale(.15); } 68% { opacity: 1; transform: translateY(-3mm) scale(1.18); } 100% { opacity: 1; transform: translateY(-3mm) scale(1); } }
-    @keyframes apple-x-pop-landscape { 0% { opacity: 0; transform: translateY(0) scale(.15); } 68% { opacity: 1; transform: translateY(0) scale(1.18); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .bubble-r-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; transform: translateY(-3mm); }
+    .bubble-r-x.show { display: grid; animation: bubble-r-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
+    @media (orientation: landscape) { .bubble-r-x { font-size: clamp(21px, 3.6vw, 39px); transform: translateY(0); } .bubble-r-x.show { animation-name: bubble-r-x-pop-landscape; } }
+    @keyframes bubble-r-x-pop { 0% { opacity: 0; transform: translateY(-3mm) scale(.15); } 68% { opacity: 1; transform: translateY(-3mm) scale(1.18); } 100% { opacity: 1; transform: translateY(-3mm) scale(1); } }
+    @keyframes bubble-r-x-pop-landscape { 0% { opacity: 0; transform: translateY(0) scale(.15); } 68% { opacity: 1; transform: translateY(0) scale(1.18); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
     .letter-target {
       position: absolute; z-index: 2; display: grid; place-items: center; border: 0; padding: 0;
       color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
@@ -170,6 +170,7 @@
           button.type = 'button';
           button.className = 'letter-target';
           button.textContent = letter;
+          if (bubbleIndex === 0 && letter !== round.target) button.insertAdjacentHTML('beforeend', '<span class="bubble-r-x" aria-hidden="true">✕</span>');
           button.dataset.letter = letter;
           button.dataset.bubble = bubbleIndex;
           button.dataset.letterIndex = letterIndex;
@@ -186,7 +187,10 @@
           button.dataset.bubble = bubbleIndex;
           button.dataset.pictureIndex = pictureIndex;
           button.dataset.choiceId = `picture-${bubbleIndex}-${pictureIndex}`;
-          if (bubbleIndex === 0 && name === 'Apple') { button.classList.add('apple-choice'); button.insertAdjacentHTML('beforeend', '<span class="apple-x" aria-hidden="true">✕</span>'); }
+          if (bubbleIndex === 0) {
+            if (name === 'Apple') button.classList.add('apple-choice');
+            button.insertAdjacentHTML('beforeend', '<span class="bubble-r-x" aria-hidden="true">✕</span>');
+          }
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -220,16 +224,16 @@
         const bubble = Number(button.dataset.bubble);
         if (completed.has(bubble) || button.disabled) return;
         button.disabled = true;
-        const isApple = button.dataset.choiceId === 'picture-0-0';
-        if (!isApple) button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
-        if (isApple) button.querySelector('.apple-x').classList.add('show');
+        const isBubbleR = bubble === 0;
+        if (!isBubbleR) button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
         if (button.dataset.correct !== 'true') {
-          if (!isApple) button.classList.add('wrong');
+          if (isBubbleR) button.querySelector('.bubble-r-x')?.classList.add('show');
+          else button.classList.add('wrong');
           playWrong();
           return;
         }
         correctChoices.get(bubble).add(button.dataset.letterIndex);
-        button.classList.add('correct');
+        if (!isBubbleR) button.classList.add('correct');
         playPop();
         const required = baseRoundNeedsTwoAnswers(bubble) ? 2 : 1;
         if (correctChoices.get(bubble).size < required) return;
@@ -304,7 +308,7 @@
       layoutTargets();
 
       function showPoppedScene() {
-        overlay.querySelector('[data-choice-id="picture-0-0"] .apple-x')?.classList.remove('show');
+        overlay.querySelectorAll('[data-bubble="0"] .bubble-r-x.show').forEach(mark => mark.classList.remove('show'));
         art.style.opacity = '0';
         art.addEventListener('load', () => {
           layoutTargets();
