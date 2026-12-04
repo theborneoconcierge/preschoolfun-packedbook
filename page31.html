@@ -15,6 +15,8 @@
     .bubble-r-x { --bubble-r-x-shift-x: 0mm; --bubble-r-x-shift-y: 0mm; --bubble-r-x-landscape-shift-x: 0mm; --bubble-r-x-landscape-shift-y: 0mm; position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))); }
     @media (orientation: portrait) { .bubble-r-x--s { --bubble-r-x-shift-x: -1mm; --bubble-r-x-shift-y: -3mm; } .bubble-r-x--t { --bubble-r-x-shift-x: 3mm; --bubble-r-x-shift-y: -1mm; } .bubble-r-x--rainbow { --bubble-r-x-shift-y: -2mm; } }
     .bubble-r-x.show { display: grid; animation: bubble-r-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
+    .bubble-u-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(22px, 4.2vw, 46px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; }
+    .bubble-u-x.show { display: grid; }
     @media (orientation: landscape) { .bubble-r-x { font-size: clamp(21px, 3.6vw, 39px); transform: translate(var(--bubble-r-x-landscape-shift-x), var(--bubble-r-x-landscape-shift-y)); } .bubble-r-x.show { animation-name: bubble-r-x-pop-landscape; } }
     @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) { .bubble-r-x--t { --bubble-r-x-landscape-shift-x: 1mm; --bubble-r-x-landscape-shift-y: -1mm; } .bubble-r-x--rainbow { --bubble-r-x-landscape-shift-x: 3mm; } }
     @keyframes bubble-r-x-pop { 0% { opacity: 0; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(.15); } 68% { opacity: 1; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(1.18); } 100% { opacity: 1; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(1); } }
@@ -176,6 +178,7 @@
             const xModifier = letter === 'S' ? ' bubble-r-x--s' : letter === 'T' ? ' bubble-r-x--t' : '';
             button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
           }
+          if (bubbleIndex === 1 && letter !== round.target) button.insertAdjacentHTML('beforeend', '<span class="bubble-u-x" aria-hidden="true">✕</span>');
           button.dataset.letter = letter;
           button.dataset.bubble = bubbleIndex;
           button.dataset.letterIndex = letterIndex;
@@ -194,9 +197,12 @@
           button.dataset.choiceId = `picture-${bubbleIndex}-${pictureIndex}`;
           if (bubbleIndex === 0) {
             if (name === 'Apple') button.classList.add('apple-choice');
-            const xModifier = name === 'Rainbow' ? ' bubble-r-x--rainbow' : '';
-            button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
+            if (name !== 'Clouds') {
+              const xModifier = name === 'Rainbow' ? ' bubble-r-x--rainbow' : '';
+              button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
+            }
           }
+          if (bubbleIndex === 1) button.insertAdjacentHTML('beforeend', '<span class="bubble-u-x" aria-hidden="true">✕</span>');
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -233,13 +239,22 @@
         const isBubbleR = bubble === 0;
         if (!isBubbleR) button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
         if (button.dataset.correct !== 'true') {
-          if (isBubbleR) button.querySelector('.bubble-r-x')?.classList.add('show');
+          if (isBubbleR) {
+            const isRainbowCompositePart = button.dataset.choiceId === 'picture-0-2' || button.dataset.choiceId === 'picture-0-3';
+            const xAnchor = isRainbowCompositePart
+              ? overlay.querySelector('[data-choice-id="picture-0-2"]')
+              : button;
+            xAnchor?.querySelector('.bubble-r-x')?.classList.add('show');
+            if (isRainbowCompositePart) {
+              overlay.querySelectorAll('[data-choice-id="picture-0-2"], [data-choice-id="picture-0-3"]').forEach(item => { item.disabled = true; });
+            }
+          } else if (bubble === 1) button.querySelector('.bubble-u-x')?.classList.add('show');
           else button.classList.add('wrong');
           playWrong();
           return;
         }
         correctChoices.get(bubble).add(button.dataset.letterIndex);
-        if (!isBubbleR) button.classList.add('correct');
+        if (!isBubbleR && bubble !== 1) button.classList.add('correct');
         playPop();
         const required = baseRoundNeedsTwoAnswers(bubble) ? 2 : 1;
         if (correctChoices.get(bubble).size < required) return;
