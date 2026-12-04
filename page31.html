@@ -341,7 +341,7 @@
       layoutTargets();
 
       function showPoppedScene() {
-        overlay.querySelectorAll('[data-bubble="0"] .bubble-r-x.show').forEach(mark => mark.classList.remove('show'));
+        overlay.querySelectorAll('.bubble-r-x.show').forEach(mark => mark.classList.remove('show'));
         art.style.opacity = '0';
         art.addEventListener('load', () => {
           layoutTargets();
@@ -401,6 +401,7 @@
       function finishRound() {
         if (roundFinished) return;
         roundFinished = true;
+        overlay.querySelectorAll('.bubble-r-x.show').forEach(mark => mark.classList.remove('show'));
         bubbles.forEach(bubble => bubble.classList.add('pop'));
         overlay.querySelectorAll('.letter-target').forEach(button => button.disabled = true);
         gameStatus.textContent = 'All three bubbles popped. Great job!';
