@@ -37,8 +37,9 @@
     .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
     .responsive-artboard img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
+    .erase-canvas { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
     .letter-target {
-      position: absolute; display: grid; place-items: center; border: 0; padding: 0;
+      position: absolute; z-index: 2; display: grid; place-items: center; border: 0; padding: 0;
       color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
       touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     }
@@ -98,7 +99,9 @@
         <source id="landscape-art" media="(orientation: landscape)" srcset="MobileLandscapePage31.png">
         <img id="game-art" src="MobilePortraitPage31.png" alt="Letter Pop: find the matching letter in each of three bubbles">
       </picture>
-      <div class="game-overlay" id="game-overlay" aria-label="Letter choices"></div>
+      <div class="game-overlay" id="game-overlay" aria-label="Letter choices">
+        <canvas class="erase-canvas" id="erase-canvas" aria-hidden="true"></canvas>
+      </div>
     </figure>
   </main>
   <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""><span class="sr-only">Back to Afri’s Adventure Map</span></a>
@@ -120,6 +123,11 @@
       const art = document.getElementById('game-art');
       const stage = document.getElementById('artboard');
       const overlay = document.getElementById('game-overlay');
+      const eraseCanvas = document.getElementById('erase-canvas');
+      const eraseCtx = eraseCanvas.getContext('2d', { willReadFrequently: true });
+      const sourceCanvas = document.createElement('canvas');
+      const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+      const patchCanvas = document.createElement('canvas');
       const landscapeArt = document.getElementById('landscape-art');
       const celebration = document.getElementById('celebration');
       const canvas = document.getElementById('fireworks');
@@ -128,6 +136,9 @@
       const wrongSounds = [1, 2, 3].map(index => document.getElementById(`wrong-sound-${index}`));
       const gameStatus = document.getElementById('game-status');
       const ctx = canvas.getContext('2d');
+      const removedChoices = new Set();
+      let sourcePixels = null;
+      let eraseImageKey = '';
       const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
       const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
       const rounds = [
@@ -190,6 +201,7 @@
           button.dataset.letter = letter;
           button.dataset.bubble = bubbleIndex;
           button.dataset.letterIndex = letterIndex;
+          button.dataset.choiceId = `letter-${bubbleIndex}-${letterIndex}`;
           button.dataset.correct = String(letter === round.target);
           button.setAttribute('aria-label', `Letter ${letter} in bubble ${bubbleIndex + 1}${letter === round.target ? ', correct choice' : ', incorrect choice'}`);
           button.addEventListener('click', () => choose(button));
@@ -201,6 +213,7 @@
           button.className = 'letter-target picture-target';
           button.dataset.bubble = bubbleIndex;
           button.dataset.pictureIndex = pictureIndex;
+          button.dataset.choiceId = `picture-${bubbleIndex}-${pictureIndex}`;
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -235,6 +248,9 @@
         if (completed.has(bubble) || button.disabled) return;
         button.disabled = true;
         button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
+        button.dataset.removed = 'true';
+        removedChoices.add(button.dataset.choiceId);
+        eraseArtworkChoice(button);
         if (button.dataset.correct !== 'true') {
           button.classList.add('wrong');
           playWrong();
@@ -253,6 +269,66 @@
 
       function baseRoundNeedsTwoAnswers(bubble) {
         return rounds[bubble].target === 'R' || rounds[bubble].target === 'U' || rounds[bubble].target === 'C';
+      }
+
+      function syncEraseCanvas(baseWidth, baseHeight) {
+        const imageKey = art.currentSrc || art.src;
+        if (imageKey === eraseImageKey && eraseCanvas.width === baseWidth && eraseCanvas.height === baseHeight) return;
+        eraseImageKey = imageKey;
+        eraseCanvas.width = sourceCanvas.width = baseWidth;
+        eraseCanvas.height = sourceCanvas.height = baseHeight;
+        sourceCtx.clearRect(0, 0, baseWidth, baseHeight);
+        sourceCtx.drawImage(art, 0, 0, baseWidth, baseHeight);
+        sourcePixels = sourceCtx.getImageData(0, 0, baseWidth, baseHeight);
+        eraseCtx.clearRect(0, 0, baseWidth, baseHeight);
+        overlay.querySelectorAll('.letter-target[data-removed="true"]').forEach(eraseArtworkChoice);
+      }
+
+      function eraseArtworkChoice(button) {
+        if (!sourcePixels) return;
+        const centerX = Number(button.dataset.artX);
+        const centerY = Number(button.dataset.artY);
+        const width = Number(button.dataset.eraseWidth);
+        const height = Number(button.dataset.eraseHeight);
+        if (![centerX, centerY, width, height].every(Number.isFinite) || width <= 0 || height <= 0) return;
+
+        const imageWidth = sourcePixels.width;
+        const imageHeight = sourcePixels.height;
+        const source = sourcePixels.data;
+        const xMin = Math.max(0, Math.floor(centerX - width / 2));
+        const xMax = Math.min(imageWidth - 1, Math.ceil(centerX + width / 2));
+        const yMin = Math.max(0, Math.floor(centerY - height / 2));
+        const yMax = Math.min(imageHeight - 1, Math.ceil(centerY + height / 2));
+        const feather = 3;
+        patchCanvas.width = xMax - xMin + 1;
+        patchCanvas.height = yMax - yMin + 1;
+        const patchCtx = patchCanvas.getContext('2d');
+        const patch = patchCtx.createImageData(patchCanvas.width, patchCanvas.height);
+        const patchWidth = patch.width;
+        for (let y = yMin; y <= yMax; y++) {
+          const dy = (y - centerY) / (height / 2);
+          const halfWidth = width / 2 * Math.sqrt(Math.max(0, 1 - dy * dy));
+          const left = Math.max(0, Math.floor(centerX - halfWidth));
+          const right = Math.min(imageWidth - 1, Math.ceil(centerX + halfWidth));
+          const sampleLeft = Math.max(0, left - 5);
+          const sampleRight = Math.min(imageWidth - 1, right + 5);
+          const span = Math.max(1, sampleRight - sampleLeft);
+          for (let x = left; x <= right; x++) {
+            const t = (x - sampleLeft) / span;
+            const edgeDistance = Math.min(x - left, right - x, (y - yMin) * width / height, (yMax - y) * width / height);
+            const alpha = Math.max(0, Math.min(1, edgeDistance / feather));
+            const leftOffset = (y * imageWidth + sampleLeft) * 4;
+            const rightOffset = (y * imageWidth + sampleRight) * 4;
+            const offset = ((y - yMin) * patchWidth + x - xMin) * 4;
+            for (let channel = 0; channel < 3; channel++) {
+              const fill = source[leftOffset + channel] * (1 - t) + source[rightOffset + channel] * t;
+              patch.data[offset + channel] = Math.round(fill);
+            }
+            patch.data[offset + 3] = Math.round(alpha * 255);
+          }
+        }
+        patchCtx.putImageData(patch, 0, 0);
+        eraseCtx.drawImage(patchCanvas, xMin, yMin);
       }
 
       function layoutTargets() {
@@ -281,6 +357,10 @@
           const round = base[Number(button.dataset.bubble)];
           if (button.classList.contains('picture-target')) {
             const [, x, y, width, height] = round.pictures[Number(button.dataset.pictureIndex)];
+            button.dataset.artX = x;
+            button.dataset.artY = y;
+            button.dataset.eraseWidth = width;
+            button.dataset.eraseHeight = height;
             button.style.left = `${(x - width / 2) / baseWidth * 100}%`;
             button.style.top = `${(y - height / 2) / baseHeight * 100}%`;
             button.style.width = `${width / baseWidth * 100}%`;
@@ -288,6 +368,10 @@
             return;
           }
           const [_, x, y] = round.letters[Number(button.dataset.letterIndex)];
+          button.dataset.artX = x;
+          button.dataset.artY = y;
+          button.dataset.eraseWidth = isLandscapeArt ? 36 : 48;
+          button.dataset.eraseHeight = isLandscapeArt ? 42 : 54;
           const target = rounds[Number(button.dataset.bubble)].target;
           const letterIndex = Number(button.dataset.letterIndex);
           const isUpperVInUBubble = target === 'U' && letterIndex === 2;
@@ -304,6 +388,7 @@
           button.style.width = `${size[0] / baseWidth * 100}%`;
           button.style.height = `${size[1] / baseHeight * 100}%`;
         });
+        syncEraseCanvas(baseWidth, baseHeight);
       }
       new ResizeObserver(layoutTargets).observe(stage);
       art.addEventListener('load', layoutTargets);
@@ -311,6 +396,9 @@
       layoutTargets();
 
       function showPoppedScene() {
+        removedChoices.clear();
+        overlay.querySelectorAll('.letter-target[data-removed="true"]').forEach(button => { delete button.dataset.removed; });
+        eraseCtx.clearRect(0, 0, eraseCanvas.width, eraseCanvas.height);
         art.style.opacity = '0';
         art.addEventListener('load', () => {
           layoutTargets();
