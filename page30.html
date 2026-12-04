@@ -73,7 +73,7 @@
       .target.picture[data-match="T"] { left: 64.8% !important; top: 75.4% !important; width: 7.4% !important; height: 19.5% !important; }
       .target.picture[data-match="Q"] { left: 81% !important; top: 66% !important; width: 9.5% !important; height: 24.5% !important; }
     }
-    @media (any-pointer: coarse) and (orientation: landscape) {
+    @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
       .target.letter[data-letter="K"] { left: 15.5% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
       .target.letter[data-letter="A"] { left: 21.8% !important; top: 51.5% !important; width: 5.4% !important; height: 14% !important; }
       .target.letter[data-letter="X"] { left: 28% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
@@ -101,7 +101,11 @@
 <body>
   <main class="game app-viewport" aria-label="Letter Detectives matching game">
     <figure class="full-viewport-art" aria-label="Tap a letter, then tap the picture that starts with it">
-      <img id="detective-art" src="letter-detectives-landscape.png" data-portrait-src="LetterDetectivesPotrait.png" data-touch-landscape-src="LetterDetectiveMobileLandscape.png" data-desktop-landscape-src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
+      <picture>
+        <source media="(pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="LetterDetectiveMobileLandscape.png">
+        <source media="(orientation: portrait)" srcset="LetterDetectivesPotrait.png">
+        <img src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
+      </picture>
       <button class="target letter" data-letter="K" aria-label="Letter K" style="left:5%;top:28%;width:14%;height:11%"></button>
       <button class="target letter" data-letter="A" aria-label="Letter A" style="left:19%;top:35%;width:14%;height:11%"></button>
       <button class="target letter" data-letter="X" aria-label="Letter X" style="left:5%;top:44%;width:15%;height:11%"></button>
@@ -133,35 +137,6 @@
     <audio id="music" src="page2-background-music.mp3" loop preload="auto"></audio>
   </main>
   <script>
-    // Select the artwork URL directly so a stale picture/media-query result cannot survive a cold landscape launch.
-    const detectiveArt = document.getElementById('detective-art');
-    const coarsePointerQuery = window.matchMedia('(any-pointer: coarse)');
-    function syncDetectiveArtwork() {
-      const viewportIsLandscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
-      const screenOrientation = window.screen.orientation?.type || '';
-      const isLandscape = screenOrientation.startsWith('landscape') || viewportIsLandscape;
-      const isTouchDevice = coarsePointerQuery.matches || navigator.maxTouchPoints > 0;
-      const desiredSource = !isLandscape
-        ? detectiveArt.dataset.portraitSrc
-        : isTouchDevice
-          ? detectiveArt.dataset.touchLandscapeSrc
-          : detectiveArt.dataset.desktopLandscapeSrc;
-      if (detectiveArt.dataset.activeSource !== desiredSource) {
-        detectiveArt.dataset.activeSource = desiredSource;
-        detectiveArt.src = desiredSource;
-      }
-    }
-    function scheduleDetectiveArtworkSync() {
-      [0, 120, 360, 850].forEach(delay => setTimeout(syncDetectiveArtwork, delay));
-    }
-    scheduleDetectiveArtworkSync();
-    window.addEventListener('resize', scheduleDetectiveArtworkSync, { passive: true });
-    window.addEventListener('orientationchange', scheduleDetectiveArtworkSync, { passive: true });
-    window.addEventListener('pageshow', scheduleDetectiveArtworkSync, { passive: true });
-    window.screen.orientation?.addEventListener?.('change', scheduleDetectiveArtworkSync);
-    coarsePointerQuery.addEventListener?.('change', scheduleDetectiveArtworkSync);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleDetectiveArtworkSync(); }, { passive: true });
-
     const letters = [...document.querySelectorAll('.letter')];
     const pictures = [...document.querySelectorAll('.picture')];
     const message = document.getElementById('message');
