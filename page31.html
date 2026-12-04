@@ -28,7 +28,7 @@
     @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) { .bubble-r-x--t { --bubble-r-x-landscape-shift-x: 1mm; --bubble-r-x-landscape-shift-y: -1mm; } .bubble-r-x--rainbow { --bubble-r-x-landscape-shift-x: 3mm; } .bubble-r-x--c-d { --bubble-r-x-landscape-shift-x: -2mm; } }
     @media (pointer: coarse) and (orientation: landscape) and (min-height: 600px) {
       .letter-target[data-bubble="0"][data-letter="M"] .bubble-r-x { --bubble-r-x-landscape-shift-y: 2mm !important; }
-      .letter-target.picture-target[data-bubble="0"][data-picture-index="1"] .bubble-r-x { --bubble-r-x-landscape-shift-x: -2mm !important; --bubble-r-x-landscape-shift-y: -2mm !important; }
+      .bubble-r-x--r-star { --bubble-r-x-landscape-shift-x: -2mm !important; --bubble-r-x-landscape-shift-y: -2mm !important; }
     }
     @keyframes bubble-r-x-pop { 0% { opacity: 0; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(.15); } 68% { opacity: 1; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(1.18); } 100% { opacity: 1; transform: translate(var(--bubble-r-x-shift-x), calc(-3mm + var(--bubble-r-x-shift-y))) scale(1); } }
     @keyframes bubble-r-x-pop-landscape { 0% { opacity: 0; transform: translate(var(--bubble-r-x-landscape-shift-x), var(--bubble-r-x-landscape-shift-y)) scale(.15); } 68% { opacity: 1; transform: translate(var(--bubble-r-x-landscape-shift-x), var(--bubble-r-x-landscape-shift-y)) scale(1.18); } 100% { opacity: 1; transform: translate(var(--bubble-r-x-landscape-shift-x), var(--bubble-r-x-landscape-shift-y)) scale(1); } }
@@ -216,7 +216,7 @@
           if (bubbleIndex === 0) {
             if (name === 'Apple') button.classList.add('apple-choice');
             if (name !== 'Clouds') {
-              const xModifier = name === 'Rainbow' ? ' bubble-r-x--rainbow' : '';
+              const xModifier = name === 'Rainbow' ? ' bubble-r-x--rainbow' : name === 'Star' ? ' bubble-r-x--r-star' : '';
               button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
             }
           }
