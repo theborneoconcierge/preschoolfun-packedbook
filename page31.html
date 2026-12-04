@@ -43,10 +43,20 @@
       touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     }
     .letter-target:focus-visible { outline: 3px solid #fff; border-radius: 18%; box-shadow: 0 0 0 5px #246dc4; }
-    .letter-target.correct { animation: letter-pop .42s cubic-bezier(.2,1.6,.45,1) both; }
-    .letter-target.wrong { animation: letter-wiggle .32s ease-in-out both; }
-    @keyframes letter-pop { 50% { transform: scale(1.55); filter: drop-shadow(0 0 8px #fff7a4); } }
-    @keyframes letter-wiggle { 25% { transform: translateX(-6px) rotate(-8deg); } 75% { transform: translateX(6px) rotate(8deg); } }
+    .letter-target.correct { animation: letter-pop-away .42s cubic-bezier(.2,1.6,.45,1) both; }
+    .letter-target.wrong { animation: letter-wiggle-away .4s ease-in forwards; }
+    @keyframes letter-pop-away {
+      0% { opacity: 1; transform: scale(1); }
+      45% { opacity: 1; transform: scale(1.5); filter: drop-shadow(0 0 8px #fff7a4); }
+      100% { opacity: 0; transform: scale(.05); }
+    }
+    @keyframes letter-wiggle-away {
+      0% { opacity: 1; }
+      18% { transform: translateX(-6px) rotate(-8deg); }
+      38% { transform: translateX(6px) rotate(8deg); }
+      62% { opacity: 1; transform: scale(.82); }
+      100% { opacity: 0; transform: scale(.05); }
+    }
     .bubble-status { position: absolute; inset: 0; pointer-events: none; }
     .bubble-status::after {
       content: "♥"; position: absolute; right: -1%; top: 2%; display: grid; place-items: center;
@@ -222,17 +232,16 @@
       document.addEventListener('keydown', unlockGameAudio, { once: true });
       function choose(button) {
         const bubble = Number(button.dataset.bubble);
-        if (completed.has(bubble)) return;
+        if (completed.has(bubble) || button.disabled) return;
+        button.disabled = true;
+        button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
         if (button.dataset.correct !== 'true') {
-          button.classList.remove('wrong');
-          void button.offsetWidth;
           button.classList.add('wrong');
           playWrong();
           return;
         }
         correctChoices.get(bubble).add(button.dataset.letterIndex);
         button.classList.add('correct');
-        button.disabled = true;
         playPop();
         const required = baseRoundNeedsTwoAnswers(bubble) ? 2 : 1;
         if (correctChoices.get(bubble).size < required) return;
