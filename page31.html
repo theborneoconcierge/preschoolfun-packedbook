@@ -21,6 +21,7 @@
       .bubble-r-x--c-g { --bubble-r-x-shift-x: -7mm !important; --bubble-r-x-shift-y: -1mm !important; }
       .bubble-r-x--c-d { --bubble-r-x-shift-x: -5mm !important; --bubble-r-x-shift-y: -5mm !important; }
       .bubble-r-x--c-star { --bubble-r-x-shift-x: 0mm; --bubble-r-x-shift-y: 3mm; }
+      .bubble-r-x--c-bee { --bubble-r-x-shift-x: 2mm !important; --bubble-r-x-shift-y: 4mm !important; }
     }
     .bubble-r-x.show { display: grid; animation: bubble-r-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
     @media (orientation: landscape) { .bubble-r-x { font-size: clamp(21px, 3.6vw, 39px); transform: translate(var(--bubble-r-x-landscape-shift-x), var(--bubble-r-x-landscape-shift-y)); } .bubble-r-x.show { animation-name: bubble-r-x-pop-landscape; } }
@@ -220,7 +221,7 @@
             button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
           }
           if (bubbleIndex === 2) {
-            const xModifier = name === 'Sun' ? ' bubble-r-x--c-sun' : name === 'Star' ? ' bubble-r-x--c-star' : '';
+            const xModifier = name === 'Sun' ? ' bubble-r-x--c-sun' : name === 'Bee' ? ' bubble-r-x--c-bee' : name === 'Star' ? ' bubble-r-x--c-star' : '';
             button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x bubble-r-x--c${xModifier}" aria-hidden="true">✕</span>`);
           }
           button.dataset.correct = 'false';
