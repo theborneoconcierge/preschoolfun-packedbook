@@ -37,11 +37,9 @@
     .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
     .responsive-artboard img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
-    .erase-canvas { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-    .apple-sprite { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; transform-origin: center; }
-    .apple-sprite[hidden] { display: none; }
-    .apple-sprite.popping { animation: apple-pop-disappear .28s cubic-bezier(.2,.75,.35,1) forwards; }
-    @keyframes apple-pop-disappear { 0% { opacity: 1; transform: scale(1); } 24% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(0); } }
+    .apple-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; }
+    .apple-x.show { display: grid; animation: apple-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
+    @keyframes apple-x-pop { 0% { opacity: 0; transform: scale(.15); } 68% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
     .letter-target {
       position: absolute; z-index: 2; display: grid; place-items: center; border: 0; padding: 0;
       color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
@@ -50,13 +48,6 @@
     .letter-target:focus-visible { outline: 3px solid #fff; border-radius: 18%; box-shadow: 0 0 0 5px #246dc4; }
     .letter-target.correct { animation: letter-pop-away .42s cubic-bezier(.2,1.6,.45,1) both; }
     .letter-target.wrong { animation: letter-wiggle-away .4s ease-in forwards; }
-    .apple-choice.wrong::after {
-      content: "✦"; position: absolute; inset: 0; display: grid; place-items: center;
-      color: #fff8b8; font: 900 clamp(22px, 5vw, 42px)/1 system-ui, sans-serif;
-      text-shadow: 0 0 5px #ff9d25, 0 0 12px #fff;
-      animation: apple-burst .32s ease-out both;
-    }
-    @keyframes apple-burst { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.55); } }
     @keyframes letter-pop-away {
       0% { opacity: 1; transform: scale(1); }
       45% { opacity: 1; transform: scale(1.5); filter: drop-shadow(0 0 8px #fff7a4); }
@@ -111,8 +102,7 @@
         <img id="game-art" src="MobilePortraitPage31.png" alt="Letter Pop: find the matching letter in each of three bubbles">
       </picture>
       <div class="game-overlay" id="game-overlay" aria-label="Letter choices">
-        <canvas class="erase-canvas" id="erase-canvas" aria-hidden="true"></canvas>
-        <canvas class="apple-sprite" id="apple-sprite" aria-hidden="true" hidden></canvas>
+
       </div>
     </figure>
   </main>
@@ -135,12 +125,7 @@
       const art = document.getElementById('game-art');
       const stage = document.getElementById('artboard');
       const overlay = document.getElementById('game-overlay');
-      const eraseCanvas = document.getElementById('erase-canvas');
-      const eraseCtx = eraseCanvas.getContext('2d', { willReadFrequently: true });
-      const appleSprite = document.getElementById('apple-sprite');
-      const appleSpriteCtx = appleSprite.getContext('2d');
-      const sourceCanvas = document.createElement('canvas');
-      const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+
       const landscapeArt = document.getElementById('landscape-art');
       const celebration = document.getElementById('celebration');
       const canvas = document.getElementById('fireworks');
@@ -149,9 +134,6 @@
       const wrongSounds = [1, 2, 3].map(index => document.getElementById(`wrong-sound-${index}`));
       const gameStatus = document.getElementById('game-status');
       const ctx = canvas.getContext('2d');
-      const removedChoices = new Set();
-      let sourcePixels = null;
-      let eraseImageKey = '';
       const poppedPortrait = new Image(); poppedPortrait.src = 'letter-pop-after-portrait.png';
       const poppedLandscape = new Image(); poppedLandscape.src = 'letter-pop-after-landscape.png';
       const rounds = [
@@ -227,7 +209,7 @@
           button.dataset.bubble = bubbleIndex;
           button.dataset.pictureIndex = pictureIndex;
           button.dataset.choiceId = `picture-${bubbleIndex}-${pictureIndex}`;
-          if (bubbleIndex === 0 && name === 'Apple') button.classList.add('apple-choice');
+          if (bubbleIndex === 0 && name === 'Apple') { button.classList.add('apple-choice'); button.insertAdjacentHTML('beforeend', '<span class="apple-x" aria-hidden="true">✕</span>'); }
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -261,15 +243,11 @@
         const bubble = Number(button.dataset.bubble);
         if (completed.has(bubble) || button.disabled) return;
         button.disabled = true;
-        button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
-        button.dataset.removed = 'true';
-        removedChoices.add(button.dataset.choiceId);
-        if (button.dataset.choiceId === 'picture-0-0') {
-          appleSprite.addEventListener('animationend', () => { appleSprite.hidden = true; }, { once: true });
-          appleSprite.classList.add('popping');
-        }
+        const isApple = button.dataset.choiceId === 'picture-0-0';
+        if (!isApple) button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
+        if (isApple) button.querySelector('.apple-x').classList.add('show');
         if (button.dataset.correct !== 'true') {
-          button.classList.add('wrong');
+          if (!isApple) button.classList.add('wrong');
           playWrong();
           return;
         }
@@ -286,110 +264,6 @@
 
       function baseRoundNeedsTwoAnswers(bubble) {
         return rounds[bubble].target === 'R' || rounds[bubble].target === 'U' || rounds[bubble].target === 'C';
-      }
-
-      function syncEraseCanvas(baseWidth, baseHeight) {
-        const imageKey = art.currentSrc || art.src;
-        if (imageKey === eraseImageKey && eraseCanvas.width === baseWidth && eraseCanvas.height === baseHeight) return;
-        eraseImageKey = imageKey;
-        eraseCanvas.width = appleSprite.width = sourceCanvas.width = baseWidth;
-        eraseCanvas.height = appleSprite.height = sourceCanvas.height = baseHeight;
-        sourceCtx.clearRect(0, 0, baseWidth, baseHeight);
-        sourceCtx.drawImage(art, 0, 0, baseWidth, baseHeight);
-        sourcePixels = sourceCtx.getImageData(0, 0, baseWidth, baseHeight);
-        eraseCtx.clearRect(0, 0, baseWidth, baseHeight);
-        appleSpriteCtx.clearRect(0, 0, baseWidth, baseHeight);
-        appleSprite.classList.remove('popping');
-        if (roundFinished) return;
-        const apple = overlay.querySelector('[data-choice-id="picture-0-0"]');
-        if (apple) prepareAppleLayers(apple, baseWidth, baseHeight);
-      }
-
-      function prepareAppleLayers(button, baseWidth, baseHeight) {
-        const centerX = Number(button.dataset.artX);
-        const centerY = Number(button.dataset.artY);
-        const width = Number(button.dataset.eraseWidth);
-        const height = Number(button.dataset.eraseHeight);
-        if (![centerX, centerY, width, height].every(Number.isFinite) || width <= 0 || height <= 0) return;
-        const gone = removedChoices.has(button.dataset.choiceId);
-        appleSprite.hidden = gone;
-        appleSprite.style.transformOrigin = `${centerX / baseWidth * 100}% ${centerY / baseHeight * 100}%`;
-
-        const imageWidth = sourcePixels.width;
-        const imageHeight = sourcePixels.height;
-        const source = sourcePixels.data;
-        const patchWidth = Math.ceil(width + 6);
-        const patchHeight = Math.ceil(height + 6);
-        const patchLeft = Math.round(centerX - patchWidth / 2);
-        const patchTop = Math.round(centerY - patchHeight / 2);
-        const patchCanvas = document.createElement('canvas');
-        patchCanvas.width = patchWidth;
-        patchCanvas.height = patchHeight;
-        const patchCtx = patchCanvas.getContext('2d');
-        const patch = patchCtx.createImageData(patchWidth, patchHeight);
-        const sampleBubble = (x, y, direction) => {
-          for (let distance = 5; distance <= 42; distance += 3) {
-            const sampleX = Math.max(0, Math.min(imageWidth - 1, x + direction * distance));
-            const offset = (y * imageWidth + sampleX) * 4;
-            const red = source[offset], green = source[offset + 1], blue = source[offset + 2];
-            const pink = red > 165 && blue > 145 && red > green * 1.02 && blue > green * .94;
-            const shine = red > 218 && green > 218 && blue > 218;
-            if (pink || shine) return [red, green, blue];
-          }
-          return [250, 195, 220];
-        };
-        for (let y = 0; y < patchHeight; y++) {
-          const dy = (y - patchHeight / 2) / (patchHeight / 2);
-          const halfWidth = patchWidth / 2 * Math.sqrt(Math.max(0, 1 - dy * dy));
-          const left = Math.max(0, Math.ceil(patchWidth / 2 - halfWidth));
-          const right = Math.min(patchWidth - 1, Math.floor(patchWidth / 2 + halfWidth));
-          const imageY = Math.max(0, Math.min(imageHeight - 1, patchTop + y));
-          const leftColor = sampleBubble(Math.max(0, patchLeft + left), imageY, -1);
-          const rightColor = sampleBubble(Math.min(imageWidth - 1, patchLeft + right), imageY, 1);
-          for (let x = left; x <= right; x++) {
-            const t = (x - left) / Math.max(1, right - left);
-            const edge = Math.min(x - left, right - x, y, patchHeight - 1 - y);
-            const offset = (y * patchWidth + x) * 4;
-            for (let channel = 0; channel < 3; channel++) {
-              patch.data[offset + channel] = Math.round(leftColor[channel] * (1 - t) + rightColor[channel] * t);
-            }
-            patch.data[offset + 3] = Math.round(Math.min(1, edge / 3) * 255);
-          }
-        }
-        patchCtx.putImageData(patch, 0, 0);
-        eraseCtx.drawImage(patchCanvas, patchLeft, patchTop);
-        if (gone) return;
-
-        const cropWidth = Math.max(1, Math.round(width));
-        const cropHeight = Math.max(1, Math.round(height));
-        const cropLeft = Math.max(0, Math.round(centerX - cropWidth / 2));
-        const cropTop = Math.max(0, Math.round(centerY - cropHeight / 2));
-        const crop = sourceCtx.getImageData(cropLeft, cropTop, cropWidth, cropHeight);
-        const sourceData = crop.data;
-        const core = new Uint8Array(cropWidth * cropHeight);
-        for (let index = 0; index < core.length; index++) {
-          const offset = index * 4;
-          const red = sourceData[offset], green = sourceData[offset + 1], blue = sourceData[offset + 2];
-          core[index] = (red > 95 && red > green * 1.38 && red > blue * 1.18)
-            || (green > 80 && green > red * 1.12 && green > blue * 1.08) ? 1 : 0;
-        }
-        const sprite = appleSpriteCtx.createImageData(cropWidth, cropHeight);
-        for (let y = 0; y < cropHeight; y++) {
-          for (let x = 0; x < cropWidth; x++) {
-            let included = false;
-            for (let dy = -2; dy <= 2 && !included; dy++) {
-              for (let dx = -2; dx <= 2; dx++) {
-                const nx = x + dx, ny = y + dy;
-                if (nx >= 0 && nx < cropWidth && ny >= 0 && ny < cropHeight && core[ny * cropWidth + nx]) { included = true; break; }
-              }
-            }
-            if (included) {
-              const offset = (y * cropWidth + x) * 4;
-              sprite.data.set(sourceData.subarray(offset, offset + 4), offset);
-            }
-          }
-        }
-        appleSpriteCtx.putImageData(sprite, cropLeft, cropTop);
       }
 
       function layoutTargets() {
@@ -449,7 +323,6 @@
           button.style.width = `${size[0] / baseWidth * 100}%`;
           button.style.height = `${size[1] / baseHeight * 100}%`;
         });
-        syncEraseCanvas(baseWidth, baseHeight);
       }
       new ResizeObserver(layoutTargets).observe(stage);
       art.addEventListener('load', layoutTargets);
@@ -457,12 +330,7 @@
       layoutTargets();
 
       function showPoppedScene() {
-        removedChoices.clear();
-        overlay.querySelectorAll('.letter-target[data-removed="true"]').forEach(button => { delete button.dataset.removed; });
-        eraseCtx.clearRect(0, 0, eraseCanvas.width, eraseCanvas.height);
-        appleSpriteCtx.clearRect(0, 0, appleSprite.width, appleSprite.height);
-        appleSprite.hidden = true;
-        appleSprite.classList.remove('popping');
+        overlay.querySelector('[data-choice-id="picture-0-0"] .apple-x')?.classList.remove('show');
         art.style.opacity = '0';
         art.addEventListener('load', () => {
           layoutTargets();
