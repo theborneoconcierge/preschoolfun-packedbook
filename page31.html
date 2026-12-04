@@ -180,6 +180,7 @@
             const xModifier = letter === 'Q' ? ' bubble-r-x--u-q' : letter === 'T' ? ' bubble-r-x--u-t' : letter === 'V' ? ' bubble-r-x--u-v' : '';
             button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
           }
+          if (bubbleIndex === 2 && letter !== round.target) button.insertAdjacentHTML('beforeend', '<span class="bubble-r-x" aria-hidden="true">✕</span>');
           button.dataset.letter = letter;
           button.dataset.bubble = bubbleIndex;
           button.dataset.letterIndex = letterIndex;
@@ -207,6 +208,7 @@
             const xModifier = name === 'Chick' ? ' bubble-r-x--u-bird' : name === 'Cloud' ? ' bubble-r-x--u-cloud' : '';
             button.insertAdjacentHTML('beforeend', `<span class="bubble-r-x${xModifier}" aria-hidden="true">✕</span>`);
           }
+          if (bubbleIndex === 2) button.insertAdjacentHTML('beforeend', '<span class="bubble-r-x" aria-hidden="true">✕</span>');
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -252,13 +254,13 @@
             if (isRainbowCompositePart) {
               overlay.querySelectorAll('[data-choice-id="picture-0-2"], [data-choice-id="picture-0-3"]').forEach(item => { item.disabled = true; });
             }
-          } else if (bubble === 1) button.querySelector('.bubble-r-x')?.classList.add('show');
+          } else if (bubble === 1 || bubble === 2) button.querySelector('.bubble-r-x')?.classList.add('show');
           else button.classList.add('wrong');
           playWrong();
           return;
         }
         correctChoices.get(bubble).add(button.dataset.letterIndex);
-        if (!isBubbleR && bubble !== 1) button.classList.add('correct');
+        if (!isBubbleR && bubble !== 1 && bubble !== 2) button.classList.add('correct');
         playPop();
         const required = baseRoundNeedsTwoAnswers(bubble) ? 2 : 1;
         if (correctChoices.get(bubble).size < required) return;
