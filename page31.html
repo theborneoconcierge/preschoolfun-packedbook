@@ -46,6 +46,11 @@
     .letter-target:focus-visible { outline: 3px solid #fff; border-radius: 18%; box-shadow: 0 0 0 5px #246dc4; }
     .letter-target.correct { animation: letter-pop-away .42s cubic-bezier(.2,1.6,.45,1) both; }
     .letter-target.wrong { animation: letter-wiggle-away .4s ease-in forwards; }
+    .apple-choice.wrong::after {
+      content: "✦"; position: absolute; inset: 0; display: grid; place-items: center;
+      color: #fff8b8; font: 900 clamp(22px, 5vw, 42px)/1 system-ui, sans-serif;
+      text-shadow: 0 0 5px #ff9d25, 0 0 12px #fff;
+    }
     @keyframes letter-pop-away {
       0% { opacity: 1; transform: scale(1); }
       45% { opacity: 1; transform: scale(1.5); filter: drop-shadow(0 0 8px #fff7a4); }
@@ -162,7 +167,7 @@
         { cx: 264, cy: 782, radius: 158, letters: [
           ['M',188,793],['R',264,787],['S',330,787],['A',203,865],['R',274,861],['T',342,855]
         ], pictures: [
-          ['Apple',185,716,48,48],['Star',355,700,48,48],['Rainbow',304,925,86,44],['Clouds',301,956,150,42]
+          ['Apple',185,711,62,66],['Star',355,700,48,48],['Rainbow',304,925,86,44],['Clouds',301,956,150,42]
         ] },
         { cx: 579, cy: 788, radius: 158, letters: [
           ['B',492,812],['U',562,805],['V',635,802],['U',498,901],['Q',568,893],['T',641,884]
@@ -214,6 +219,7 @@
           button.dataset.bubble = bubbleIndex;
           button.dataset.pictureIndex = pictureIndex;
           button.dataset.choiceId = `picture-${bubbleIndex}-${pictureIndex}`;
+          if (bubbleIndex === 0 && name === 'Apple') button.classList.add('apple-choice');
           button.dataset.correct = 'false';
           button.setAttribute('aria-label', `${name}, incorrect choice in bubble ${bubbleIndex + 1}`);
           button.addEventListener('click', () => choose(button));
@@ -250,7 +256,7 @@
         button.addEventListener('animationend', () => { button.hidden = true; }, { once: true });
         button.dataset.removed = 'true';
         removedChoices.add(button.dataset.choiceId);
-        eraseArtworkChoice(button);
+        if (button.dataset.choiceId === 'picture-0-0') eraseArtworkChoice(button, true);
         if (button.dataset.correct !== 'true') {
           button.classList.add('wrong');
           playWrong();
@@ -284,7 +290,8 @@
         overlay.querySelectorAll('.letter-target[data-removed="true"]').forEach(eraseArtworkChoice);
       }
 
-      function eraseArtworkChoice(button) {
+      function eraseArtworkChoice(button, animate = false) {
+        if (button.dataset.choiceId !== 'picture-0-0') return;
         if (!sourcePixels) return;
         const centerX = Number(button.dataset.artX);
         const centerY = Number(button.dataset.artY);
@@ -305,30 +312,50 @@
         const patchCtx = patchCanvas.getContext('2d');
         const patch = patchCtx.createImageData(patchCanvas.width, patchCanvas.height);
         const patchWidth = patch.width;
+        const backgroundAt = (x, y, direction) => {
+          for (let distance = 5; distance <= 38; distance += 3) {
+            const sampleX = Math.max(0, Math.min(imageWidth - 1, x + direction * distance));
+            const index = (y * imageWidth + sampleX) * 4;
+            const red = source[index], green = source[index + 1], blue = source[index + 2];
+            const paleBubble = red > 165 && blue > 145 && red > green * 1.02 && blue > green * .94;
+            const highlight = red > 218 && green > 218 && blue > 218;
+            if (paleBubble || highlight) return [red, green, blue];
+          }
+          return [250, 195, 220];
+        };
         for (let y = yMin; y <= yMax; y++) {
           const dy = (y - centerY) / (height / 2);
           const halfWidth = width / 2 * Math.sqrt(Math.max(0, 1 - dy * dy));
           const left = Math.max(0, Math.floor(centerX - halfWidth));
           const right = Math.min(imageWidth - 1, Math.ceil(centerX + halfWidth));
-          const sampleLeft = Math.max(0, left - 5);
-          const sampleRight = Math.min(imageWidth - 1, right + 5);
-          const span = Math.max(1, sampleRight - sampleLeft);
+          const colorLeft = backgroundAt(left, y, -1);
+          const colorRight = backgroundAt(right, y, 1);
           for (let x = left; x <= right; x++) {
-            const t = (x - sampleLeft) / span;
+            const t = (x - left) / Math.max(1, right - left);
             const edgeDistance = Math.min(x - left, right - x, (y - yMin) * width / height, (yMax - y) * width / height);
             const alpha = Math.max(0, Math.min(1, edgeDistance / feather));
-            const leftOffset = (y * imageWidth + sampleLeft) * 4;
-            const rightOffset = (y * imageWidth + sampleRight) * 4;
             const offset = ((y - yMin) * patchWidth + x - xMin) * 4;
             for (let channel = 0; channel < 3; channel++) {
-              const fill = source[leftOffset + channel] * (1 - t) + source[rightOffset + channel] * t;
-              patch.data[offset + channel] = Math.round(fill);
+              patch.data[offset + channel] = Math.round(colorLeft[channel] * (1 - t) + colorRight[channel] * t);
             }
             patch.data[offset + 3] = Math.round(alpha * 255);
           }
         }
         patchCtx.putImageData(patch, 0, 0);
-        eraseCtx.drawImage(patchCanvas, xMin, yMin);
+        if (!animate) {
+          eraseCtx.drawImage(patchCanvas, xMin, yMin);
+          return;
+        }
+        const started = performance.now();
+        const fadeDuration = 220;
+        const fadePatch = now => {
+          eraseCtx.clearRect(0, 0, eraseCanvas.width, eraseCanvas.height);
+          eraseCtx.globalAlpha = Math.min(1, (now - started) / fadeDuration);
+          eraseCtx.drawImage(patchCanvas, xMin, yMin);
+          eraseCtx.globalAlpha = 1;
+          if (now - started < fadeDuration) requestAnimationFrame(fadePatch);
+        };
+        requestAnimationFrame(fadePatch);
       }
 
       function layoutTargets() {
