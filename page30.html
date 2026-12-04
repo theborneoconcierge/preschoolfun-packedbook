@@ -11,9 +11,6 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; overflow: hidden; }
     .game { overflow: hidden; background: #62c3f3; }
-    .art { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; }
-    .art picture { display: block; width: 100%; height: 100%; }
-    .art img { display: block; width: 100%; height: 100%; object-fit: fill; object-position: center; }
     .target { position: absolute; z-index: 1; display: block; border: 0; border-radius: 18%; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .target:focus-visible { outline: 4px solid #fff; outline-offset: -3px; box-shadow: 0 0 0 7px #087fc1; }
     .letter.selected { outline: 2px solid #fa70ac; outline-offset: 0; background: transparent; box-shadow: 0 0 0 1px #fff; }
@@ -76,7 +73,7 @@
       .target.picture[data-match="T"] { left: 64.8% !important; top: 75.4% !important; width: 7.4% !important; height: 19.5% !important; }
       .target.picture[data-match="Q"] { left: 81% !important; top: 66% !important; width: 9.5% !important; height: 24.5% !important; }
     }
-    @media (pointer: coarse) and (orientation: landscape) and (max-width: 900px) {
+    @media (any-pointer: coarse) and (orientation: landscape) {
       .target.letter[data-letter="K"] { left: 15.5% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
       .target.letter[data-letter="A"] { left: 21.8% !important; top: 51.5% !important; width: 5.4% !important; height: 14% !important; }
       .target.letter[data-letter="X"] { left: 28% !important; top: 51.5% !important; width: 5.2% !important; height: 14% !important; }
@@ -103,9 +100,9 @@
 </head>
 <body>
   <main class="game app-viewport" aria-label="Letter Detectives matching game">
-    <figure class="art" aria-label="Tap a letter, then tap the picture that starts with it">
+    <figure class="full-viewport-art" aria-label="Tap a letter, then tap the picture that starts with it">
       <picture>
-        <source media="(pointer: coarse) and (orientation: landscape) and (max-width: 900px)" srcset="LetterDetectiveMobileLandscape.png">
+        <source media="(any-pointer: coarse) and (orientation: landscape)" srcset="LetterDetectiveMobileLandscape.png">
         <source media="(orientation: portrait)" srcset="LetterDetectivesPotrait.png">
         <img src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
       </picture>

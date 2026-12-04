@@ -5,17 +5,11 @@
 ## Choose a page layout
 
 - **Text, activity, or card page:** Copy `page-template.html`. Use `.app-shell` and `.content-card`. The card adapts to available width and height and can scroll when content is taller than the screen.
-- **Full-screen illustrated page or game:** Copy `artwork-page-template.html`. Use `.app-viewport` and `.responsive-artboard`. The stage fills the viewport; the shared CSS applies the selected image fit for portrait and landscape. Put interactive overlays inside the artboard so they share the same coordinate space.
+- **Full-screen illustrated page or game:** Copy `artwork-page-template.html`. Use `.app-viewport` and `.full-viewport-art`. The shared class fills the viewport edge to edge using the same full-frame rule as Page 30. Put interactive overlays inside the artboard so they share the same coordinate space.
 
-## Artwork fit
+## Full-screen artwork
 
-Set `--art-fit-portrait` and `--art-fit-landscape` on `.responsive-artboard`:
-
-- `cover` fills the view and can crop the image edges.
-- `contain` preserves the whole image and can leave empty bands around it.
-- `fill` uses every pixel of the view and can distort the image.
-
-Choose the fit once for the artwork, based on which tradeoff preserves the important content. Use portrait and landscape `<source>` images only when the composition needs to differ between orientations.
+Use `.full-viewport-art` for edge-to-edge activity artwork. The image fills the frame in both orientations; provide portrait and landscape source images composed for those frames. Select them with orientation media conditions. Avoid viewport-width cutoffs for mobile/tablet art selection because Chrome viewport measurements can change while the browser settles after launch or rotation.
 
 ## Interactive controls
 
@@ -32,7 +26,7 @@ Place controls in `.artboard-overlay` as HTML elements above the image. Set thei
 ## Building pages
 
 1. Copy the matching template and update its page content, title, links, and artwork.
-2. Keep the shared shell classes and stylesheet. Do not redefine `html`, `body`, `.app-shell`, `.app-viewport`, or `.responsive-artboard` sizing in a page. If artwork needs a different crop, set the `--art-fit-*` variables on its artboard; if hotspots need different positions, keep those positions page-specific.
+2. Keep the shared shell classes and stylesheet. Do not redefine `html`, `body`, `.app-shell`, `.app-viewport`, or `.full-viewport-art` sizing in a page. Keep image sources orientation-based and keep hotspots page-specific.
 3. Check the first page that uses a new layout on a phone-sized portrait view, phone-sized landscape view, tablet portrait, tablet landscape, and desktop. Record any exception in the page CSS and explain why the shared pattern cannot express it. Pages using the same template and fit policy should not need new viewport CSS.
 
 ## Adoption rule

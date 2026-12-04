@@ -13,12 +13,6 @@
   <script src="home-button.js" defer></script>
   <title>Illustrated Page | Preschool Fun-packed Book</title>
   <style>
-    /* Choose the crop policy once for this artwork; the shared CSS applies it by orientation. */
-    .page-art {
-      --art-fit-portrait: cover;
-      --art-fit-landscape: cover;
-    }
-
     /* Example control positions. Update these percentages to match this page's artwork. */
     .back-control {
       --control-left-portrait: 4%; --control-top-portrait: 88%; --control-width-portrait: 38%; --control-height-portrait: 8%;
@@ -32,9 +26,9 @@
 </head>
 <body>
   <main class="app-viewport" aria-label="Illustrated page">
-    <figure class="responsive-artboard page-art">
+    <figure class="full-viewport-art">
       <picture>
-        <!-- Optional: add separate portrait and landscape <source> assets here. -->
+        <!-- Add orientation-specific <source> assets when the artwork composition differs by orientation. -->
         <img src="assets/page-artwork.png" alt="Describe the important content in this illustration">
       </picture>
       <nav class="artboard-overlay" aria-label="Page controls">
