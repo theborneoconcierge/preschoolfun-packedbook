@@ -101,11 +101,7 @@
 <body>
   <main class="game app-viewport" aria-label="Letter Detectives matching game">
     <figure class="full-viewport-art" aria-label="Tap a letter, then tap the picture that starts with it">
-      <picture>
-        <source id="detective-landscape-source" media="(any-pointer: coarse) and (orientation: landscape)" srcset="LetterDetectiveMobileLandscape.png">
-        <source id="detective-portrait-source" media="(orientation: portrait)" srcset="LetterDetectivesPotrait.png">
-        <img src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
-      </picture>
+      <img id="detective-art" src="letter-detectives-landscape.png" data-portrait-src="LetterDetectivesPotrait.png" data-touch-landscape-src="LetterDetectiveMobileLandscape.png" data-desktop-landscape-src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
       <button class="target letter" data-letter="K" aria-label="Letter K" style="left:5%;top:28%;width:14%;height:11%"></button>
       <button class="target letter" data-letter="A" aria-label="Letter A" style="left:19%;top:35%;width:14%;height:11%"></button>
       <button class="target letter" data-letter="X" aria-label="Letter X" style="left:5%;top:44%;width:15%;height:11%"></button>
@@ -137,19 +133,23 @@
     <audio id="music" src="page2-background-music.mp3" loop preload="auto"></audio>
   </main>
   <script>
-    // Re-evaluate picture sources after Chrome settles the viewport on a cold orientation launch.
-    const detectiveLandscapeSource = document.getElementById('detective-landscape-source');
-    const detectivePortraitSource = document.getElementById('detective-portrait-source');
+    // Select the artwork URL directly so a stale picture/media-query result cannot survive a cold landscape launch.
+    const detectiveArt = document.getElementById('detective-art');
     const coarsePointerQuery = window.matchMedia('(any-pointer: coarse)');
     function syncDetectiveArtwork() {
       const viewportIsLandscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
-      const screenIsLandscape = window.screen.orientation?.type?.startsWith('landscape');
-      const isLandscape = screenIsLandscape || viewportIsLandscape;
+      const screenOrientation = window.screen.orientation?.type || '';
+      const isLandscape = screenOrientation.startsWith('landscape') || viewportIsLandscape;
       const isTouchDevice = coarsePointerQuery.matches || navigator.maxTouchPoints > 0;
-      const landscapeMedia = isLandscape && isTouchDevice ? 'all' : 'not all';
-      const portraitMedia = isLandscape ? 'not all' : 'all';
-      if (detectiveLandscapeSource.media !== landscapeMedia) detectiveLandscapeSource.media = landscapeMedia;
-      if (detectivePortraitSource.media !== portraitMedia) detectivePortraitSource.media = portraitMedia;
+      const desiredSource = !isLandscape
+        ? detectiveArt.dataset.portraitSrc
+        : isTouchDevice
+          ? detectiveArt.dataset.touchLandscapeSrc
+          : detectiveArt.dataset.desktopLandscapeSrc;
+      if (detectiveArt.dataset.activeSource !== desiredSource) {
+        detectiveArt.dataset.activeSource = desiredSource;
+        detectiveArt.src = desiredSource;
+      }
     }
     function scheduleDetectiveArtworkSync() {
       [0, 120, 360, 850].forEach(delay => setTimeout(syncDetectiveArtwork, delay));
@@ -160,6 +160,7 @@
     window.addEventListener('pageshow', scheduleDetectiveArtworkSync, { passive: true });
     window.screen.orientation?.addEventListener?.('change', scheduleDetectiveArtworkSync);
     coarsePointerQuery.addEventListener?.('change', scheduleDetectiveArtworkSync);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleDetectiveArtworkSync(); }, { passive: true });
 
     const letters = [...document.querySelectorAll('.letter')];
     const pictures = [...document.querySelectorAll('.picture')];
