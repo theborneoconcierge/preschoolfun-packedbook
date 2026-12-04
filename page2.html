@@ -23,15 +23,40 @@
       } catch (_) { /* Keep the page usable if browser storage is unavailable. */ }
     })();
   </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const updateVisibleViewport = () => {
+        const viewport = window.visualViewport;
+        root.style.setProperty('--visible-vw', (viewport?.width || root.clientWidth || window.innerWidth) + 'px');
+        root.style.setProperty('--visible-vh', (viewport?.height || root.clientHeight || window.innerHeight) + 'px');
+      };
+      const refreshVisibleViewport = () => {
+        updateVisibleViewport();
+        requestAnimationFrame(updateVisibleViewport);
+        [80, 240, 600].forEach(delay => window.setTimeout(updateVisibleViewport, delay));
+      };
+      refreshVisibleViewport();
+      window.addEventListener('resize', refreshVisibleViewport, { passive: true });
+      window.visualViewport?.addEventListener('resize', refreshVisibleViewport, { passive: true });
+      window.visualViewport?.addEventListener('scroll', refreshVisibleViewport, { passive: true });
+      window.addEventListener('orientationchange', refreshVisibleViewport, { passive: true });
+      window.addEventListener('pageshow', refreshVisibleViewport, { passive: true });
+      window.screen.orientation?.addEventListener?.('change', refreshVisibleViewport);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshVisibleViewport(); }, { passive: true });
+      window.matchMedia('(orientation: portrait)').addEventListener?.('change', refreshVisibleViewport);
+    })();
+  </script>
   <style>
     :root { color-scheme: light; font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif; color: #263e73; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { position: relative; isolation: isolate; margin: 0; min-width: 320px; min-height: 100vh; min-height: 100dvh; }
+    body { position: relative; isolation: isolate; margin: 0; min-width: 320px; min-height: 100vh; min-height: var(--visible-vh, 100dvh); }
 
     .home-page .home-button { display: none !important; }
     .page { display: grid; grid-template-rows: minmax(0, 1fr) auto; margin: 0 auto; padding: 0; overflow: hidden; }
-    .artboard { position: relative; justify-self: center; align-self: center; width: min(100%, calc((100vh - 88px) * 1280 / 853)); width: min(100%, calc((100dvh - 88px) * 1280 / 853)); aspect-ratio: 1280 / 853; margin: 0; }
+    .page.app-viewport { width: var(--visible-vw, 100vw); height: var(--visible-vh, 100dvh); }
+    .artboard { position: relative; justify-self: center; align-self: center; width: min(100%, calc((100vh - 88px) * 1280 / 853)); width: min(100%, calc((var(--visible-vh, 100dvh) - 88px) * 1280 / 853)); aspect-ratio: 1280 / 853; margin: 0; }
     .artboard picture { display: block; width: 100%; height: 100%; }
     .artboard img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .panel-link { position: absolute; display: block; left: var(--x-wide); top: var(--y-wide); width: var(--w-wide); height: var(--h-wide); border: 0; border-radius: 14%; background: transparent; color: transparent; text-decoration: none; z-index: 1; }
@@ -95,13 +120,13 @@
     .page-nav.artwork-visible-controls > a { left: 12px; top: 12px; }
     .page-nav.artwork-visible-controls > .music-toggle { right: 12px; top: 12px; }
     @media (max-width: 480px) {
-      .artboard { width: min(100%, 1280px, calc((100vh - 128px) * 1280 / 853)); width: min(100%, 1280px, calc((100dvh - 128px) * 1280 / 853)); }
+      .artboard { width: min(100%, 1280px, calc((100vh - 128px) * 1280 / 853)); width: min(100%, 1280px, calc((var(--visible-vh, 100dvh) - 128px) * 1280 / 853)); }
       .page-nav { gap: 8px; padding: 8px 12px; }
       .page-nav a, .music-toggle { padding: 10px 16px; }
     }
     @media (max-width: 600px) and (orientation: portrait) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); gap: 0; }
-      .artboard { justify-self: center; align-self: center; width: min(100dvw, calc(100dvh * 589 / 1197)); height: auto; margin: 0; aspect-ratio: 589 / 1197; }
+      .artboard { justify-self: center; align-self: center; width: min(var(--visible-vw, 100dvw), calc(var(--visible-vh, 100dvh) * 589 / 1197)); height: auto; margin: 0; aspect-ratio: 589 / 1197; }
       .artboard img { object-fit: contain; object-position: center; }
       .panel-link { left: var(--x-portrait); top: var(--y-portrait); width: var(--w-portrait); height: var(--h-portrait); }
       .butterfly--one { left: 3%; top: 86%; }
@@ -112,8 +137,8 @@
       .artboard {
         justify-self: center;
         align-self: center;
-        width: min(100dvw, calc(100dvh * 1280 / 589));
-        height: min(100dvh, calc(100dvw * 589 / 1280));
+        width: min(var(--visible-vw, 100dvw), calc(var(--visible-vh, 100dvh) * 1280 / 589));
+        height: min(var(--visible-vh, 100dvh), calc(var(--visible-vw, 100dvw) * 589 / 1280));
         aspect-ratio: 1280 / 589;
       }
       .artboard img { object-fit: contain; }
@@ -124,8 +149,8 @@
       .artboard {
         justify-self: stretch;
         align-self: stretch;
-        width: 100dvw;
-        height: 100dvh;
+        width: var(--visible-vw, 100dvw);
+        height: var(--visible-vh, 100dvh);
         aspect-ratio: 3 / 4;
       }
       .artboard img { object-fit: contain; }
@@ -135,8 +160,8 @@
       .artboard {
         justify-self: stretch;
         align-self: stretch;
-        width: 100dvw;
-        height: 100dvh;
+        width: var(--visible-vw, 100dvw);
+        height: var(--visible-vh, 100dvh);
         margin: 0;
         aspect-ratio: auto;
       }
@@ -164,7 +189,7 @@
     }
     @media (pointer: coarse) and (orientation: portrait) and (max-height: 1000px) {
       .page { z-index: 1; grid-template-rows: minmax(0, 1fr); gap: 0; }
-      .artboard { justify-self: stretch; align-self: stretch; width: 100dvw; height: 100dvh; margin: 0; aspect-ratio: auto; }
+      .artboard { justify-self: stretch; align-self: stretch; width: var(--visible-vw, 100dvw); height: var(--visible-vh, 100dvh); margin: 0; aspect-ratio: auto; }
       .artboard img { object-fit: contain; object-position: center; }
       .panel-link { left: var(--x-portrait); top: var(--y-portrait); width: var(--w-portrait); height: var(--h-portrait); }
       body::before { display: none; }
@@ -172,7 +197,7 @@
     @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
       html, body { min-height: 0; overflow: hidden; }
       .page { z-index: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; gap: 0; background: transparent; }
-      .artboard { justify-self: center; align-self: center; width: min(100dvw, calc(100dvh * 1280 / 589)); height: min(100dvh, calc(100dvw * 589 / 1280)); aspect-ratio: 1280 / 589; }
+      .artboard { justify-self: center; align-self: center; width: min(var(--visible-vw, 100dvw), calc(var(--visible-vh, 100dvh) * 1280 / 589)); height: min(var(--visible-vh, 100dvh), calc(var(--visible-vw, 100dvw) * 589 / 1280)); aspect-ratio: 1280 / 589; }
       .page.app-viewport .artboard img { object-fit: contain !important; object-position: center; }
       .page-nav.artwork-visible-controls > * { top: auto; bottom: 2%; height: 12%; max-height: 48px; padding: clamp(4px, 1.2vh, 10px) clamp(8px, 2vw, 16px); font-size: clamp(11px, 2.4vh, 16px); white-space: nowrap; }
       .page-nav.artwork-visible-controls > a { left: 2%; width: min(34%, 230px); }
@@ -292,7 +317,7 @@
     }
     @media (orientation: portrait) {
       html, body { width: 100%; min-width: 0; min-height: 100%; margin: 0; overflow: hidden; }
-      .page.app-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; max-width: none; margin: 0; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: stretch; }
+      .page.app-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; width: var(--visible-vw, 100dvw); height: var(--visible-vh, 100dvh); max-width: none; margin: 0; padding: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: stretch; }
       .artboard {
         position: relative;
         justify-self: stretch;
@@ -325,8 +350,8 @@
     @media (orientation: landscape) and (pointer: coarse) and (min-height: 600px) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
       .artboard {
-        width: min(100dvw, calc(100dvh * 4 / 3));
-        height: min(100dvh, calc(100dvw * 3 / 4));
+        width: min(var(--visible-vw, 100dvw), calc(var(--visible-vh, 100dvh) * 4 / 3));
+        height: min(var(--visible-vh, 100dvh), calc(var(--visible-vw, 100dvw) * 3 / 4));
         aspect-ratio: 4 / 3;
         margin: 0;
       }
@@ -334,8 +359,8 @@
     @media (orientation: landscape) and (pointer: fine) and (min-width: 1240px) {
       .page { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; }
       .artboard {
-        width: min(100dvw, calc(100dvh * 1280 / 853));
-        height: min(100dvh, calc(100dvw * 853 / 1280));
+        width: min(var(--visible-vw, 100dvw), calc(var(--visible-vh, 100dvh) * 1280 / 853));
+        height: min(var(--visible-vh, 100dvh), calc(var(--visible-vw, 100dvw) * 853 / 1280));
         aspect-ratio: 1280 / 853;
         margin: 0;
       }
@@ -344,8 +369,8 @@
       .artboard.tablet-landscape-fullbleed {
         justify-self: stretch;
         align-self: stretch;
-        width: 100dvw;
-        height: 100dvh;
+        width: var(--visible-vw, 100dvw);
+        height: var(--visible-vh, 100dvh);
         margin: 0;
         aspect-ratio: auto;
       }

@@ -6,11 +6,36 @@
   <meta name="theme-color" content="#52c0ef">
   <link rel="stylesheet" href="site-skeleton.css">
   <script src="home-button.js" defer></script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const updateVisibleViewport = () => {
+        const viewport = window.visualViewport;
+        root.style.setProperty('--visible-vw', (viewport?.width || root.clientWidth || window.innerWidth) + 'px');
+        root.style.setProperty('--visible-vh', (viewport?.height || root.clientHeight || window.innerHeight) + 'px');
+      };
+      const refreshVisibleViewport = () => {
+        updateVisibleViewport();
+        requestAnimationFrame(updateVisibleViewport);
+        [80, 240, 600].forEach(delay => window.setTimeout(updateVisibleViewport, delay));
+      };
+      refreshVisibleViewport();
+      window.addEventListener('resize', refreshVisibleViewport, { passive: true });
+      window.visualViewport?.addEventListener('resize', refreshVisibleViewport, { passive: true });
+      window.visualViewport?.addEventListener('scroll', refreshVisibleViewport, { passive: true });
+      window.addEventListener('orientationchange', refreshVisibleViewport, { passive: true });
+      window.addEventListener('pageshow', refreshVisibleViewport, { passive: true });
+      window.screen.orientation?.addEventListener?.('change', refreshVisibleViewport);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshVisibleViewport(); }, { passive: true });
+      window.matchMedia('(orientation: portrait)').addEventListener?.('change', refreshVisibleViewport);
+    })();
+  </script>
   <title>Letter Detectives | Preschool Fun</title>
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; overflow: hidden; }
     .game { overflow: hidden; background: #62c3f3; }
+    .app-viewport { width: var(--visible-vw, 100vw); height: var(--visible-vh, 100dvh); }
     .target { position: absolute; z-index: 1; display: block; border: 0; border-radius: 18%; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .target:focus-visible { outline: 4px solid #fff; outline-offset: -3px; box-shadow: 0 0 0 7px #087fc1; }
     .letter.selected { outline: 2px solid #fa70ac; outline-offset: 0; background: transparent; box-shadow: 0 0 0 1px #fff; }
