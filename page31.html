@@ -37,9 +37,9 @@
     .responsive-artboard { --art-fit-portrait: contain; --art-fit-landscape: contain; }
     .responsive-artboard img { transition: opacity .22s ease; }
     .game-overlay { position: absolute; z-index: 2; pointer-events: none; overflow: visible; }
-    .apple-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; }
+    .apple-x { position: absolute; inset: 0; display: none; place-items: center; color: #f01820; font: 1000 clamp(30px, 5vw, 52px)/1 Arial, sans-serif; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 1px 3px #5b1924; pointer-events: none; transform: translateY(-3mm); }
     .apple-x.show { display: grid; animation: apple-x-pop .18s cubic-bezier(.2,1.5,.45,1) both; }
-    @keyframes apple-x-pop { 0% { opacity: 0; transform: scale(.15); } 68% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes apple-x-pop { 0% { opacity: 0; transform: translateY(-3mm) scale(.15); } 68% { opacity: 1; transform: translateY(-3mm) scale(1.18); } 100% { opacity: 1; transform: translateY(-3mm) scale(1); } }
     .letter-target {
       position: absolute; z-index: 2; display: grid; place-items: center; border: 0; padding: 0;
       color: transparent; background: transparent; cursor: pointer; pointer-events: auto;
