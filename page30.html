@@ -102,8 +102,8 @@
   <main class="game app-viewport" aria-label="Letter Detectives matching game">
     <figure class="full-viewport-art" aria-label="Tap a letter, then tap the picture that starts with it">
       <picture>
-        <source media="(any-pointer: coarse) and (orientation: landscape)" srcset="LetterDetectiveMobileLandscape.png">
-        <source media="(orientation: portrait)" srcset="LetterDetectivesPotrait.png">
+        <source id="detective-landscape-source" media="(any-pointer: coarse) and (orientation: landscape)" srcset="LetterDetectiveMobileLandscape.png">
+        <source id="detective-portrait-source" media="(orientation: portrait)" srcset="LetterDetectivesPotrait.png">
         <img src="letter-detectives-landscape.png" alt="Letter Detectives matching worksheet with colorful letters and picture clues">
       </picture>
       <button class="target letter" data-letter="K" aria-label="Letter K" style="left:5%;top:28%;width:14%;height:11%"></button>
@@ -137,6 +137,30 @@
     <audio id="music" src="page2-background-music.mp3" loop preload="auto"></audio>
   </main>
   <script>
+    // Re-evaluate picture sources after Chrome settles the viewport on a cold orientation launch.
+    const detectiveLandscapeSource = document.getElementById('detective-landscape-source');
+    const detectivePortraitSource = document.getElementById('detective-portrait-source');
+    const coarsePointerQuery = window.matchMedia('(any-pointer: coarse)');
+    function syncDetectiveArtwork() {
+      const viewportIsLandscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
+      const screenIsLandscape = window.screen.orientation?.type?.startsWith('landscape');
+      const isLandscape = screenIsLandscape || viewportIsLandscape;
+      const isTouchDevice = coarsePointerQuery.matches || navigator.maxTouchPoints > 0;
+      const landscapeMedia = isLandscape && isTouchDevice ? 'all' : 'not all';
+      const portraitMedia = isLandscape ? 'not all' : 'all';
+      if (detectiveLandscapeSource.media !== landscapeMedia) detectiveLandscapeSource.media = landscapeMedia;
+      if (detectivePortraitSource.media !== portraitMedia) detectivePortraitSource.media = portraitMedia;
+    }
+    function scheduleDetectiveArtworkSync() {
+      [0, 120, 360, 850].forEach(delay => setTimeout(syncDetectiveArtwork, delay));
+    }
+    scheduleDetectiveArtworkSync();
+    window.addEventListener('resize', scheduleDetectiveArtworkSync, { passive: true });
+    window.addEventListener('orientationchange', scheduleDetectiveArtworkSync, { passive: true });
+    window.addEventListener('pageshow', scheduleDetectiveArtworkSync, { passive: true });
+    window.screen.orientation?.addEventListener?.('change', scheduleDetectiveArtworkSync);
+    coarsePointerQuery.addEventListener?.('change', scheduleDetectiveArtworkSync);
+
     const letters = [...document.querySelectorAll('.letter')];
     const pictures = [...document.querySelectorAll('.picture')];
     const message = document.getElementById('message');
