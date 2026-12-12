@@ -46,7 +46,7 @@
     <figure class="full-viewport-art" id="artboard">
       <picture>
         <source media="(orientation: landscape)" srcset="MobilePortraitPage32(2).jpg">
-        <img src="MobilePortraitPage32(1).png" alt="Find My Partner: drag each lowercase letter to its matching uppercase letter. The board shows uppercase A through F and lowercase letters a through f." draggable="false">
+        <img id="page-art" src="MobilePortraitPage32(1).png" alt="Find My Partner: drag each lowercase letter to its matching uppercase letter. The board shows uppercase A through F and lowercase letters a through f." draggable="false">
       </picture>
       <div class="game-layer portrait-controls" aria-label="Letter matching controls">
         <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:28.2%;top:49.3%;--token-color:#ef2944" aria-label="Match uppercase A"></button>
@@ -63,18 +63,18 @@
         <button class="token" type="button" data-letter="c" style="left:68%;top:78.6%;--token-color:#f1bd22" aria-label="Lowercase c, drag to uppercase C"></button>
       </div>
       <div class="game-layer landscape-controls" aria-label="Letter matching controls">
-        <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:19.2%;top:59%;--token-color:#ef2944" aria-label="Match uppercase A"></button>
-        <button class="target" type="button" data-letter="b" data-lowercase="b" style="left:31.5%;top:59%;--token-color:#f47731" aria-label="Match uppercase B"></button>
-        <button class="target" type="button" data-letter="c" data-lowercase="c" style="left:43.7%;top:59%;--token-color:#f1bd22" aria-label="Match uppercase C"></button>
-        <button class="target" type="button" data-letter="d" data-lowercase="d" style="left:55.9%;top:59%;--token-color:#27ae50" aria-label="Match uppercase D"></button>
-        <button class="target" type="button" data-letter="e" data-lowercase="e" style="left:68.1%;top:59%;--token-color:#287fd2" aria-label="Match uppercase E"></button>
-        <button class="target" type="button" data-letter="f" data-lowercase="f" style="left:80.3%;top:59%;--token-color:#9229df" aria-label="Match uppercase F"></button>
-        <button class="token" type="button" data-letter="d" style="left:24.6%;top:80%;--token-color:#27ae50" aria-label="Lowercase d, drag to uppercase D"></button>
-        <button class="token" type="button" data-letter="f" style="left:34.9%;top:80%;--token-color:#9229df" aria-label="Lowercase f, drag to uppercase F"></button>
-        <button class="token" type="button" data-letter="b" style="left:45.1%;top:80%;--token-color:#f47731" aria-label="Lowercase b, drag to uppercase B"></button>
-        <button class="token" type="button" data-letter="a" style="left:55.4%;top:80%;--token-color:#ef2944" aria-label="Lowercase a, drag to uppercase A"></button>
-        <button class="token" type="button" data-letter="e" style="left:65.7%;top:80%;--token-color:#287fd2" aria-label="Lowercase e, drag to uppercase E"></button>
-        <button class="token" type="button" data-letter="c" style="left:76%;top:80%;--token-color:#f1bd22" aria-label="Lowercase c, drag to uppercase C"></button>
+        <button class="target" type="button" data-letter="a" data-lowercase="a" data-art-x="176.5" data-art-y="243.2" style="--token-color:#ef2944" aria-label="Match uppercase A"></button>
+        <button class="target" type="button" data-letter="b" data-lowercase="b" data-art-x="290.3" data-art-y="243.3" style="--token-color:#f47731" aria-label="Match uppercase B"></button>
+        <button class="target" type="button" data-letter="c" data-lowercase="c" data-art-x="403.9" data-art-y="243.2" style="--token-color:#f1bd22" aria-label="Match uppercase C"></button>
+        <button class="target" type="button" data-letter="d" data-lowercase="d" data-art-x="516.2" data-art-y="243.4" style="--token-color:#27ae50" aria-label="Match uppercase D"></button>
+        <button class="target" type="button" data-letter="e" data-lowercase="e" data-art-x="629.8" data-art-y="243.4" style="--token-color:#287fd2" aria-label="Match uppercase E"></button>
+        <button class="target" type="button" data-letter="f" data-lowercase="f" data-art-x="746.4" data-art-y="243.5" style="--token-color:#9229df" aria-label="Match uppercase F"></button>
+        <button class="token" type="button" data-letter="d" data-art-x="228" data-art-y="328" style="--token-color:#27ae50" aria-label="Lowercase d, drag to uppercase D"></button>
+        <button class="token" type="button" data-letter="f" data-art-x="322" data-art-y="330" style="--token-color:#9229df" aria-label="Lowercase f, drag to uppercase F"></button>
+        <button class="token" type="button" data-letter="b" data-art-x="417" data-art-y="329" style="--token-color:#f47731" aria-label="Lowercase b, drag to uppercase B"></button>
+        <button class="token" type="button" data-letter="a" data-art-x="512" data-art-y="329" style="--token-color:#ef2944" aria-label="Lowercase a, drag to uppercase A"></button>
+        <button class="token" type="button" data-letter="e" data-art-x="606" data-art-y="329" style="--token-color:#287fd2" aria-label="Lowercase e, drag to uppercase E"></button>
+        <button class="token" type="button" data-letter="c" data-art-x="701" data-art-y="328" style="--token-color:#f1bd22" aria-label="Lowercase c, drag to uppercase C"></button>
       </div>
     </figure>
   </main>
@@ -84,6 +84,8 @@
   <button class="next-activity" type="button" disabled>Next</button>
   <script>
     (() => {
+      const art = document.getElementById('page-art');
+      const stage = document.getElementById('artboard');
       const status = document.getElementById('game-status');
       const orientation = window.matchMedia('(orientation: landscape)');
       const allTokens = [...document.querySelectorAll('.token')];
@@ -100,6 +102,23 @@
         status.classList.add('show');
         clearTimeout(statusTimer);
         statusTimer = setTimeout(() => status.classList.remove('show'), 1800);
+      }
+
+      function layoutLandscapeControls() {
+        if (!art.naturalWidth || !art.naturalHeight) return;
+        const imageRect = art.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        if (!imageRect.width || !imageRect.height || !stageRect.width || !stageRect.height) return;
+        document.querySelectorAll('.landscape-controls [data-art-x][data-art-y]').forEach(control => {
+          const x = Number(control.dataset.artX) / art.naturalWidth * imageRect.width + imageRect.left - stageRect.left;
+          const y = Number(control.dataset.artY) / art.naturalHeight * imageRect.height + imageRect.top - stageRect.top;
+          control.style.left = `${x / stageRect.width * 100}%`;
+          control.style.top = `${y / stageRect.height * 100}%`;
+        });
+      }
+
+      function scheduleLandscapeLayout() {
+        requestAnimationFrame(() => requestAnimationFrame(layoutLandscapeControls));
       }
 
       function refreshControls() {
@@ -186,7 +205,14 @@
         drag?.ghost?.remove();
         drag = null;
         refreshControls();
+        scheduleLandscapeLayout();
       });
+      new ResizeObserver(scheduleLandscapeLayout).observe(stage);
+      art.addEventListener('load', scheduleLandscapeLayout);
+      window.addEventListener('orientationchange', scheduleLandscapeLayout, { passive: true });
+      window.addEventListener('resize', scheduleLandscapeLayout, { passive: true });
+      window.visualViewport?.addEventListener('resize', scheduleLandscapeLayout, { passive: true });
+      if (art.complete) scheduleLandscapeLayout();
       refreshControls();
     })();
   </script>
