@@ -6,14 +6,10 @@
   <meta name="theme-color" content="#2d9d3f">
   <link rel="stylesheet" href="site-skeleton.css">
   <script src="home-button.js" defer></script>
-  <script src="viewport-fit.js"></script>
   <title>Find My Partner | Preschool Fun-packed Book</title>
   <style>
     html, body { min-width: 0; width: 100%; height: 100%; margin: 0; overflow: hidden; background: #238e39; }
-    .app-viewport { display: grid; place-items: center; background: #238e39; }
-    .app-viewport.viewport-aware { width: var(--visible-vw, 100vw); height: var(--visible-vh, 100dvh); }
-    .artboard { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-    .artboard img { display: block; width: 100%; height: 100%; object-fit: fill; }
+    .app-viewport { background: #238e39; }
     .game-layer { position: absolute; inset: 0; }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
     .token { width: 15%; aspect-ratio: 1; border-radius: 50%; }
@@ -37,8 +33,8 @@
   </style>
 </head>
 <body>
-  <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game">
-    <figure class="artboard" id="artboard">
+  <main class="app-viewport" aria-label="Find My Partner letter matching game">
+    <figure class="full-viewport-art" id="artboard">
       <img src="MobilePortraitPage32(1).png" alt="Find My Partner: drag each lowercase letter to its matching uppercase letter. The board shows uppercase A through F and lowercase letters a through f." draggable="false">
       <div class="game-layer" id="game-layer" aria-label="Letter matching controls">
         <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:28.2%;top:49.3%" aria-label="Match uppercase A"></button>
