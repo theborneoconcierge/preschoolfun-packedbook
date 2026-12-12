@@ -17,6 +17,7 @@
       .landscape-controls { display: block; }
       .landscape-controls .target { width: 9.5%; }
       .landscape-controls .token { width: 10%; }
+      .drag-ghost { width: clamp(48px, 10vw, 92px); border-width: 3px; font-size: clamp(28px, 5vw, 48px); }
     }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
     .token { width: 15%; aspect-ratio: 1; border-radius: 50%; }
