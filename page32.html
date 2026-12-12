@@ -11,6 +11,13 @@
     html, body { min-width: 0; width: 100%; height: 100%; margin: 0; overflow: hidden; background: #238e39; }
     .app-viewport { background: #238e39; }
     .game-layer { position: absolute; inset: 0; }
+    .landscape-controls { display: none; }
+    @media (orientation: landscape) {
+      .portrait-controls { display: none; }
+      .landscape-controls { display: block; }
+      .landscape-controls .target { width: 9.5%; }
+      .landscape-controls .token { width: 10%; }
+    }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
     .token { width: 15%; aspect-ratio: 1; border-radius: 50%; }
     .target { width: 16%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
@@ -35,20 +42,37 @@
 <body>
   <main class="app-viewport" aria-label="Find My Partner letter matching game">
     <figure class="full-viewport-art" id="artboard">
-      <img src="MobilePortraitPage32(1).png" alt="Find My Partner: drag each lowercase letter to its matching uppercase letter. The board shows uppercase A through F and lowercase letters a through f." draggable="false">
-      <div class="game-layer" id="game-layer" aria-label="Letter matching controls">
-        <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:28.2%;top:49.3%" aria-label="Match uppercase A"></button>
-        <button class="target" type="button" data-letter="b" data-lowercase="b" style="left:50.4%;top:49.3%" aria-label="Match uppercase B"></button>
-        <button class="target" type="button" data-letter="c" data-lowercase="c" style="left:72.7%;top:49.3%" aria-label="Match uppercase C"></button>
-        <button class="target" type="button" data-letter="d" data-lowercase="d" style="left:28.2%;top:61%" aria-label="Match uppercase D"></button>
-        <button class="target" type="button" data-letter="e" data-lowercase="e" style="left:50.4%;top:61%" aria-label="Match uppercase E"></button>
-        <button class="target" type="button" data-letter="f" data-lowercase="f" style="left:72.7%;top:61%" aria-label="Match uppercase F"></button>
+      <picture>
+        <source media="(orientation: landscape)" srcset="MobilePortraitPage32(2).jpg">
+        <img src="MobilePortraitPage32(1).png" alt="Find My Partner: drag each lowercase letter to its matching uppercase letter. The board shows uppercase A through F and lowercase letters a through f." draggable="false">
+      </picture>
+      <div class="game-layer portrait-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:28.2%;top:49.3%;--token-color:#ef2944" aria-label="Match uppercase A"></button>
+        <button class="target" type="button" data-letter="b" data-lowercase="b" style="left:50.4%;top:49.3%;--token-color:#f47731" aria-label="Match uppercase B"></button>
+        <button class="target" type="button" data-letter="c" data-lowercase="c" style="left:72.7%;top:49.3%;--token-color:#f1bd22" aria-label="Match uppercase C"></button>
+        <button class="target" type="button" data-letter="d" data-lowercase="d" style="left:28.2%;top:61%;--token-color:#27ae50" aria-label="Match uppercase D"></button>
+        <button class="target" type="button" data-letter="e" data-lowercase="e" style="left:50.4%;top:61%;--token-color:#287fd2" aria-label="Match uppercase E"></button>
+        <button class="target" type="button" data-letter="f" data-lowercase="f" style="left:72.7%;top:61%;--token-color:#9229df" aria-label="Match uppercase F"></button>
         <button class="token" type="button" data-letter="d" style="left:32.9%;top:71.9%;--token-color:#27ae50" aria-label="Lowercase d, drag to uppercase D"></button>
         <button class="token" type="button" data-letter="f" style="left:50.4%;top:71.9%;--token-color:#9229df" aria-label="Lowercase f, drag to uppercase F"></button>
         <button class="token" type="button" data-letter="b" style="left:68%;top:71.9%;--token-color:#f47731" aria-label="Lowercase b, drag to uppercase B"></button>
         <button class="token" type="button" data-letter="a" style="left:32.9%;top:78.6%;--token-color:#ef2944" aria-label="Lowercase a, drag to uppercase A"></button>
         <button class="token" type="button" data-letter="e" style="left:50.4%;top:78.6%;--token-color:#287fd2" aria-label="Lowercase e, drag to uppercase E"></button>
         <button class="token" type="button" data-letter="c" style="left:68%;top:78.6%;--token-color:#f1bd22" aria-label="Lowercase c, drag to uppercase C"></button>
+      </div>
+      <div class="game-layer landscape-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="a" data-lowercase="a" style="left:19.2%;top:59%;--token-color:#ef2944" aria-label="Match uppercase A"></button>
+        <button class="target" type="button" data-letter="b" data-lowercase="b" style="left:31.5%;top:59%;--token-color:#f47731" aria-label="Match uppercase B"></button>
+        <button class="target" type="button" data-letter="c" data-lowercase="c" style="left:43.7%;top:59%;--token-color:#f1bd22" aria-label="Match uppercase C"></button>
+        <button class="target" type="button" data-letter="d" data-lowercase="d" style="left:55.9%;top:59%;--token-color:#27ae50" aria-label="Match uppercase D"></button>
+        <button class="target" type="button" data-letter="e" data-lowercase="e" style="left:68.1%;top:59%;--token-color:#287fd2" aria-label="Match uppercase E"></button>
+        <button class="target" type="button" data-letter="f" data-lowercase="f" style="left:80.3%;top:59%;--token-color:#9229df" aria-label="Match uppercase F"></button>
+        <button class="token" type="button" data-letter="d" style="left:24.6%;top:80%;--token-color:#27ae50" aria-label="Lowercase d, drag to uppercase D"></button>
+        <button class="token" type="button" data-letter="f" style="left:34.9%;top:80%;--token-color:#9229df" aria-label="Lowercase f, drag to uppercase F"></button>
+        <button class="token" type="button" data-letter="b" style="left:45.1%;top:80%;--token-color:#f47731" aria-label="Lowercase b, drag to uppercase B"></button>
+        <button class="token" type="button" data-letter="a" style="left:55.4%;top:80%;--token-color:#ef2944" aria-label="Lowercase a, drag to uppercase A"></button>
+        <button class="token" type="button" data-letter="e" style="left:65.7%;top:80%;--token-color:#287fd2" aria-label="Lowercase e, drag to uppercase E"></button>
+        <button class="token" type="button" data-letter="c" style="left:76%;top:80%;--token-color:#f1bd22" aria-label="Lowercase c, drag to uppercase C"></button>
       </div>
     </figure>
   </main>
@@ -58,13 +82,15 @@
   <button class="next-activity" type="button" disabled>Next</button>
   <script>
     (() => {
-      const artboard = document.getElementById('artboard');
       const status = document.getElementById('game-status');
-      const tokens = [...document.querySelectorAll('.token')];
-      const targets = [...document.querySelectorAll('.target')];
-      let selected = null;
+      const orientation = window.matchMedia('(orientation: landscape)');
+      const allTokens = [...document.querySelectorAll('.token')];
+      const allTargets = [...document.querySelectorAll('.target')];
+      const activeLayer = () => document.querySelector(orientation.matches ? '.landscape-controls' : '.portrait-controls');
+      const activeTokens = () => [...activeLayer().querySelectorAll('.token')];
+      const matchedLetters = new Set();
+      let selectedLetter = null;
       let drag = null;
-      let matched = 0;
       let statusTimer;
 
       function announce(message) {
@@ -74,39 +100,51 @@
         statusTimer = setTimeout(() => status.classList.remove('show'), 1800);
       }
 
+      function refreshControls() {
+        const layer = activeLayer();
+        allTokens.forEach(token => {
+          const used = matchedLetters.has(token.dataset.letter);
+          token.classList.toggle('used', used);
+          token.classList.toggle('selected', !used && layer.contains(token) && token.dataset.letter === selectedLetter);
+          if (used) token.setAttribute('aria-label', `Lowercase ${token.dataset.letter}, matched`);
+        });
+        allTargets.forEach(target => {
+          const isMatched = matchedLetters.has(target.dataset.letter);
+          target.classList.toggle('matched', isMatched);
+          if (isMatched) target.setAttribute('aria-label', `Uppercase ${target.dataset.letter.toUpperCase()} matched with lowercase ${target.dataset.letter}`);
+        });
+      }
+
       function selectToken(token) {
-        if (token.classList.contains('used')) return;
-        tokens.forEach(item => item.classList.toggle('selected', item === token));
-        selected = token;
+        if (matchedLetters.has(token.dataset.letter)) return;
+        selectedLetter = token.dataset.letter;
+        refreshControls();
         announce(`Selected lowercase ${token.dataset.letter}. Drop it on uppercase ${token.dataset.letter.toUpperCase()}.`);
       }
 
-      function matchToken(token, target) {
-        if (!token || !target || token.classList.contains('used')) return false;
-        if (token.dataset.letter !== target.dataset.letter) {
+      function matchToken(letter, target) {
+        const token = activeTokens().find(item => item.dataset.letter === letter);
+        if (!token || !target || matchedLetters.has(letter)) return false;
+        if (letter !== target.dataset.letter) {
           target.classList.add('wrong');
           setTimeout(() => target.classList.remove('wrong'), 360);
           announce('Try a different matching letter.');
           return false;
         }
-        token.classList.remove('selected');
-        token.classList.add('used');
-        target.classList.add('matched');
-        token.setAttribute('aria-label', `Lowercase ${token.dataset.letter}, matched`);
-        target.setAttribute('aria-label', `Uppercase ${token.dataset.letter.toUpperCase()} matched with lowercase ${token.dataset.letter}`);
-        selected = null;
-        matched += 1;
-        announce(matched === 6 ? 'Wonderful! You matched all six letters!' : `Great match! ${matched} of 6 letters matched.`);
+        matchedLetters.add(letter);
+        selectedLetter = null;
+        refreshControls();
+        announce(matchedLetters.size === 6 ? 'Wonderful! You matched all six letters!' : `Great match! ${matchedLetters.size} of 6 letters matched.`);
         return true;
       }
 
-      tokens.forEach(token => {
+      allTokens.forEach(token => {
         token.addEventListener('click', () => selectToken(token));
         token.addEventListener('pointerdown', event => {
-          if (event.button !== 0 || token.classList.contains('used')) return;
+          if (event.button !== 0 || matchedLetters.has(token.dataset.letter)) return;
           event.preventDefault();
           selectToken(token);
-          drag = { token, x: event.clientX, y: event.clientY, ghost: null };
+          drag = { letter: token.dataset.letter, color: getComputedStyle(token).getPropertyValue('--token-color'), x: event.clientX, y: event.clientY, ghost: null };
         });
       });
 
@@ -115,8 +153,8 @@
         if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
           drag.ghost = document.createElement('div');
           drag.ghost.className = 'drag-ghost';
-          drag.ghost.textContent = drag.token.dataset.letter;
-          drag.ghost.style.setProperty('--token-color', getComputedStyle(drag.token).getPropertyValue('--token-color'));
+          drag.ghost.textContent = drag.letter;
+          drag.ghost.style.setProperty('--token-color', drag.color);
           document.body.append(drag.ghost);
         }
         if (drag.ghost) {
@@ -132,14 +170,22 @@
         if (current.ghost) {
           current.ghost.remove();
           const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.target');
-          if (hit) matchToken(current.token, hit);
+          if (hit && activeLayer().contains(hit)) matchToken(current.letter, hit);
         }
       });
 
-      targets.forEach(target => target.addEventListener('click', () => {
-        if (!selected) { announce('Choose a lowercase letter to drag first.'); return; }
-        matchToken(selected, target);
+      allTargets.forEach(target => target.addEventListener('click', () => {
+        if (!activeLayer().contains(target)) return;
+        if (!selectedLetter) { announce('Choose a lowercase letter to drag first.'); return; }
+        matchToken(selectedLetter, target);
       }));
+
+      orientation.addEventListener('change', () => {
+        drag?.ghost?.remove();
+        drag = null;
+        refreshControls();
+      });
+      refreshControls();
     })();
   </script>
 </body>
