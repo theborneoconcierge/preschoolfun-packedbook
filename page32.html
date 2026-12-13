@@ -48,6 +48,11 @@
       .landscape-controls .token.used[data-letter="e"] { transform: translate(calc(-50% - 1.25mm), calc(-50% + 0.5mm)); }
       .landscape-controls .token.used[data-letter="c"] { transform: translate(calc(-50% - 2.5mm), calc(-50% + 0.75mm)); }
     }
+    @media (orientation: landscape) and (min-width: 768px) and (pointer: coarse) {
+      .landscape-controls .token.used[data-letter="a"] { transform: translate(calc(-50% - 1mm), -50%); }
+      .landscape-controls .token.used[data-letter="e"] { transform: translate(calc(-50% - 2mm), -50%); }
+      .landscape-controls .token.used[data-letter="c"] { transform: translate(calc(-50% - 2.5mm), -50%); }
+    }
     @media (orientation: portrait) and (min-width: 600px) {
       .portrait-controls .target.matched { width: 9.5%; }
       .portrait-controls .target.matched[data-letter="a"] { transform: translate(calc(-50% - 1mm), calc(-50% + 5px - 3mm)); }
