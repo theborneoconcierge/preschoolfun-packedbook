@@ -97,6 +97,8 @@ a { -webkit-tap-highlight-color: transparent; }
   object-position: center;
 }
 
+.app-viewport.viewport-aware { width: var(--visible-vw, 100%); height: var(--visible-vh, 100dvh); }
+
 /* Reusable full-screen artwork frame. Set fit modes on the frame, not each image. */
 .responsive-artboard {
   position: relative;
