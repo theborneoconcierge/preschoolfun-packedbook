@@ -21,8 +21,8 @@
       .drag-ghost { width: clamp(30px, 6.4vw, 59px); border-width: 2px; font-size: clamp(18px, 3.2vw, 30px); }
     }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    .token { width: 15%; aspect-ratio: 1; border-radius: 50%; }
-    .target { width: 16%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+    .token { width: 13.5%; aspect-ratio: 1; border-radius: 50%; }
+    .target { width: 14.4%; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 6px #ffb000; }
     .token.used { background: var(--token-color); cursor: default; box-shadow: inset 0 0 0 4px #fff; }
@@ -30,7 +30,8 @@
     .target.matched { background: var(--token-color); border: 4px solid white; box-shadow: 0 2px 7px #254a3c80; }
     .target.matched::after { content: attr(data-lowercase); color: white; font: 1000 clamp(30px, 6vw, 62px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
-    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(56px, 14vw, 104px); aspect-ratio: 1; border: 4px solid #fff; border-radius: 50%; background: var(--token-color); color: #fff; font: 1000 clamp(32px, 7vw, 70px)/1 "Trebuchet MS", sans-serif; box-shadow: 0 5px 14px #133d3280; pointer-events: none; transform: translate(-50%, -50%); }
+    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(50px, 12.6vw, 94px); aspect-ratio: 1; border: 4px solid #fff; border-radius: 50%; background: var(--token-color); color: #fff; font: 1000 clamp(29px, 6.3vw, 63px)/1 "Trebuchet MS", sans-serif; box-shadow: 0 5px 14px #133d3280; pointer-events: none; transform: translate(-50%, -50%); }
+    @media (orientation: landscape) { .drag-ghost { width: clamp(56px, 14vw, 104px); border-width: 4px; font-size: clamp(32px, 7vw, 70px); } }
     .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
     .game-status.show { opacity: 1; }
     .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); }
