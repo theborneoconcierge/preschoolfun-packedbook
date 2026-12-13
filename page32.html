@@ -116,6 +116,41 @@
       let selectedLetter = null;
       let drag = null;
       let statusTimer;
+      const feedbackAudio = {
+        correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
+        wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
+      };
+      const feedbackBags = { correct: [], wrong: [] };
+      const lastFeedbackIndex = { correct: -1, wrong: -1 };
+      let activeFeedbackAudio = null;
+
+      Object.values(feedbackAudio).flat().forEach(audio => { audio.preload = 'auto'; });
+
+      function playFeedbackSound(type) {
+        const clips = feedbackAudio[type];
+        const bag = feedbackBags[type];
+        if (!bag.length) {
+          bag.push(...clips.map((_, index) => index));
+          for (let i = bag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+          }
+          if (bag.length > 1 && bag[bag.length - 1] === lastFeedbackIndex[type]) {
+            [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+          }
+        }
+        const index = bag.pop();
+        const audio = clips[index];
+        if (activeFeedbackAudio && activeFeedbackAudio !== audio) {
+          activeFeedbackAudio.pause();
+          activeFeedbackAudio.currentTime = 0;
+        }
+        audio.pause();
+        audio.currentTime = 0;
+        activeFeedbackAudio = audio;
+        lastFeedbackIndex[type] = index;
+        audio.play().catch(() => {});
+      }
 
       function announce(message) {
         status.textContent = message;
@@ -167,6 +202,7 @@
         const token = activeTokens().find(item => item.dataset.letter === letter);
         if (!token || !target || matchedLetters.has(letter)) return false;
         if (letter !== target.dataset.letter) {
+          playFeedbackSound('wrong');
           target.classList.add('wrong');
           setTimeout(() => target.classList.remove('wrong'), 360);
           announce('Try a different matching letter.');
@@ -175,6 +211,7 @@
         matchedLetters.add(letter);
         selectedLetter = null;
         refreshControls();
+        playFeedbackSound('correct');
         announce(matchedLetters.size === 6 ? 'Wonderful! You matched all six letters!' : `Great match! ${matchedLetters.size} of 6 letters matched.`);
         return true;
       }
