@@ -22,22 +22,16 @@
     .target { width: 17.1%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
-    .token.used { cursor: default; background: var(--token-color); clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .token.used { cursor: default; background: var(--token-color); clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .token.used::after { content: attr(data-letter); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
-    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .target.matched::after { content: attr(data-lowercase); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .token.used::after, .target.matched::after { transform: translateY(-.12em); }
-    .token.used[data-letter="g"]::after, .token.used[data-letter="j"]::after,
-    .target.matched[data-letter="g"]::after, .target.matched[data-letter="j"]::after { transform: translateY(-.22em); }
     .target.matched { margin-top: -0.5mm; }
-    .token.used[data-letter="j"] { margin: -1mm 0 0 -1mm; }
-    .token.used[data-letter="h"] { margin: -1mm 0 0 3mm; }
-    .token.used[data-letter="g"] { margin: -2mm 0 0 2mm; }
-    .token.used[data-letter="i"] { margin: -2mm 0 0 1mm; }
     .tile-frame { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; color: var(--token-color); opacity: 0; pointer-events: none; }
-    .tile-frame polygon { fill: none; stroke: #fff; stroke-width: 2mm; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .tile-frame path { fill: none; stroke: #fff; stroke-width: 2mm; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .token.selected .tile-frame, .token.used .tile-frame, .target.matched .tile-frame { opacity: 1; }
-    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; background: var(--token-color); clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; background: var(--token-color); clip-path: url(#flower-clip); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
     .drag-ghost .tile-frame { opacity: 1; }
     .drag-ghost span { position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 26px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
@@ -58,6 +52,7 @@
   </style>
 </head>
 <body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><clipPath id="flower-clip" clipPathUnits="objectBoundingBox"><path d="M.50 .06 C.62 .06 .67 .16 .64 .27 C.75 .18 .90 .22 .95 .34 C1 .46 .90 .54 .77 .55 C.90 .62 .90 .78 .79 .86 C.68 .94 .55 .86 .50 .74 C.45 .88 .30 .93 .19 .84 C.08 .75 .12 .60 .24 .53 C.10 .53 .02 .41 .07 .29 C.12 .17 .27 .15 .38 .27 C.35 .15 .40 .06 .50 .06 Z"/></clipPath></defs></svg>
   <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game, K through P">
     <figure class="full-viewport-art" id="artboard">
       <picture>
@@ -71,12 +66,12 @@
         <button class="target" type="button" data-letter="n" data-lowercase="n" style="left:22%;top:68.8%;--token-color:#8b3acb" aria-label="Match lowercase n to uppercase N"></button>
         <button class="target" type="button" data-letter="o" data-lowercase="o" style="left:49.4%;top:68.8%;--token-color:#1889d4" aria-label="Match lowercase o to uppercase O"></button>
         <button class="target" type="button" data-letter="p" data-lowercase="p" style="left:76.7%;top:68.8%;--token-color:#f1bd22" aria-label="Match lowercase p to uppercase P"></button>
-        <button class="token" type="button" data-letter="m" style="left:29.3%;top:86.8%;--token-color:#39a84a" aria-label="Lowercase m, match to uppercase M"></button>
-        <button class="token" type="button" data-letter="n" style="left:49.2%;top:86.8%;--token-color:#8b3acb" aria-label="Lowercase n, match to uppercase N"></button>
-        <button class="token" type="button" data-letter="l" style="left:68.8%;top:86.8%;--token-color:#1889d4" aria-label="Lowercase l, match to uppercase L"></button>
-        <button class="token" type="button" data-letter="p" style="left:29.3%;top:92.5%;--token-color:#ef2944" aria-label="Lowercase p, match to uppercase P"></button>
-        <button class="token" type="button" data-letter="o" style="left:49.2%;top:92.5%;--token-color:#f1bd22" aria-label="Lowercase o, match to uppercase O"></button>
-        <button class="token" type="button" data-letter="k" style="left:68.8%;top:92.5%;--token-color:#f18a28" aria-label="Lowercase k, match to uppercase K"></button>
+        <button class="token" type="button" data-letter="m" style="left:29.3%;top:80.8%;--token-color:#39a84a" aria-label="Lowercase m, match to uppercase M"></button>
+        <button class="token" type="button" data-letter="n" style="left:49.2%;top:80.8%;--token-color:#8b3acb" aria-label="Lowercase n, match to uppercase N"></button>
+        <button class="token" type="button" data-letter="l" style="left:68.8%;top:80.8%;--token-color:#1889d4" aria-label="Lowercase l, match to uppercase L"></button>
+        <button class="token" type="button" data-letter="p" style="left:29.3%;top:89.5%;--token-color:#ef2944" aria-label="Lowercase p, match to uppercase P"></button>
+        <button class="token" type="button" data-letter="o" style="left:49.2%;top:89.5%;--token-color:#f1bd22" aria-label="Lowercase o, match to uppercase O"></button>
+        <button class="token" type="button" data-letter="k" style="left:68.8%;top:89.5%;--token-color:#f18a28" aria-label="Lowercase k, match to uppercase K"></button>
       </div>
       <div class="game-layer landscape-controls" aria-label="Letter matching controls">
         <button class="target" type="button" data-letter="k" data-lowercase="k" data-art-x="142" data-art-y="203" style="--token-color:#ef2944" aria-label="Match lowercase k to uppercase K"></button>
@@ -112,15 +107,16 @@
       let selectedLetter = null;
       let drag = null;
       let statusTimer;
-      function addStarFrame(control) {
+      const flowerOutline = 'M50 6 C62 6 67 16 64 27 C75 18 90 22 95 34 C100 46 90 54 77 55 C90 62 90 78 79 86 C68 94 55 86 50 74 C45 88 30 93 19 84 C8 75 12 60 24 53 C10 53 2 41 7 29 C12 17 27 15 38 27 C35 15 40 6 50 6 Z';
+      function addFlowerFrame(control) {
         const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
         frame.setAttribute('aria-hidden', 'true');
-        const star = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        star.setAttribute('points', '50,5 61,30 95,31 70,54 79,89 50,70 21,89 30,54 5,31 39,30');
-        frame.append(star); control.append(frame);
+        const flower = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        flower.setAttribute('d', flowerOutline);
+        frame.append(flower); control.append(frame);
       }
-      [...allTokens, ...allTargets].forEach(addStarFrame);
+      [...allTokens, ...allTargets].forEach(addFlowerFrame);
       const clips = {
         correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
         wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
@@ -188,9 +184,9 @@
           drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
           const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
-          const star = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          star.setAttribute('points', '50,5 61,30 95,31 70,54 79,89 50,70 21,89 30,54 5,31 39,30');
-          frame.append(star); drag.ghost.append(frame);
+          const flower = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          flower.setAttribute('d', flowerOutline);
+          frame.append(flower); drag.ghost.append(frame);
           const letter = document.createElement('span'); letter.textContent = drag.letter; drag.ghost.append(letter);
           drag.ghost.style.setProperty('--token-color', drag.color);
           document.body.append(drag.ghost);
