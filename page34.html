@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#168bc2">
+  <link rel="stylesheet" href="site-skeleton.css">
+  <script src="home-button.js" defer></script>
+  <script src="viewport-fit.js"></script>
+  <title>Find My Partner: K–P | Preschool Fun-packed Book</title>
+  <style>
+    html, body { min-width: 0; width: 100%; height: 100%; margin: 0; overflow: hidden; background: #168bc2; }
+    .app-viewport { background: #168bc2; }
+    .game-layer { position: absolute; inset: 0; }
+    .landscape-controls { display: none; }
+    @media (orientation: landscape) {
+      .portrait-controls { display: none; }
+      .landscape-controls { display: block; }
+    }
+    .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    .token { width: 16.2%; aspect-ratio: 1; border-radius: 50%; }
+    .target { width: 17.1%; aspect-ratio: 1; border-radius: 50%; }
+    .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
+    .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
+    .token.used { cursor: default; background: var(--token-color); clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .token.used::after { content: attr(data-letter); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .target.matched::after { content: attr(data-lowercase); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .token.used::after, .target.matched::after { transform: translateY(-.12em); }
+    .token.used[data-letter="g"]::after, .token.used[data-letter="j"]::after,
+    .target.matched[data-letter="g"]::after, .target.matched[data-letter="j"]::after { transform: translateY(-.22em); }
+    .target.matched { margin-top: -0.5mm; }
+    .token.used[data-letter="j"] { margin: -1mm 0 0 -1mm; }
+    .token.used[data-letter="h"] { margin: -1mm 0 0 3mm; }
+    .token.used[data-letter="g"] { margin: -2mm 0 0 2mm; }
+    .token.used[data-letter="i"] { margin: -2mm 0 0 1mm; }
+    .tile-frame { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; color: var(--token-color); opacity: 0; pointer-events: none; }
+    .tile-frame polygon { fill: none; stroke: #fff; stroke-width: 2mm; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .token.selected .tile-frame, .token.used .tile-frame, .target.matched .tile-frame { opacity: 1; }
+    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; background: var(--token-color); clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .drag-ghost .tile-frame { opacity: 1; }
+    .drag-ghost span { position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 26px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
+    @media (orientation: landscape) {
+      .landscape-controls .target { width: 9.18%; }
+      .landscape-controls .token { width: 9%; }
+    }
+    @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
+      .portrait-controls .target.matched, .portrait-controls .token.used { width: 11.7%; }
+    }
+    .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+    .game-status.show { opacity: 1; }
+    .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); }
+    .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
+    .next-activity { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 16px; border: 2px solid #fff; border-radius: 999px; background: #c9a0e8; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); font: 800 15px/1 system-ui, sans-serif; opacity: 1; cursor: not-allowed; }
+    .next-activity:focus-visible, .sea-map-control:focus-visible { outline: 3px solid #173f9a; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game, K through P">
+    <figure class="full-viewport-art" id="artboard">
+      <picture>
+        <source media="(orientation: landscape)" srcset="MobileLandscapePage34.jpg">
+        <img id="page-art" src="MobilePortraitPage34.jpg" alt="Find My Partner: match lowercase k, l, m, n, o, and p to uppercase K, L, M, N, O, and P on the seaside board." draggable="false">
+      </picture>
+      <div class="game-layer portrait-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="k" data-lowercase="k" style="left:22%;top:56.5%;--token-color:#ef2944" aria-label="Match lowercase k to uppercase K"></button>
+        <button class="target" type="button" data-letter="l" data-lowercase="l" style="left:49.4%;top:56.5%;--token-color:#f18a28" aria-label="Match lowercase l to uppercase L"></button>
+        <button class="target" type="button" data-letter="m" data-lowercase="m" style="left:76.7%;top:56.5%;--token-color:#39a84a" aria-label="Match lowercase m to uppercase M"></button>
+        <button class="target" type="button" data-letter="n" data-lowercase="n" style="left:22%;top:68.8%;--token-color:#8b3acb" aria-label="Match lowercase n to uppercase N"></button>
+        <button class="target" type="button" data-letter="o" data-lowercase="o" style="left:49.4%;top:68.8%;--token-color:#1889d4" aria-label="Match lowercase o to uppercase O"></button>
+        <button class="target" type="button" data-letter="p" data-lowercase="p" style="left:76.7%;top:68.8%;--token-color:#f1bd22" aria-label="Match lowercase p to uppercase P"></button>
+        <button class="token" type="button" data-letter="m" style="left:29.3%;top:86.8%;--token-color:#39a84a" aria-label="Lowercase m, match to uppercase M"></button>
+        <button class="token" type="button" data-letter="n" style="left:49.2%;top:86.8%;--token-color:#8b3acb" aria-label="Lowercase n, match to uppercase N"></button>
+        <button class="token" type="button" data-letter="l" style="left:68.8%;top:86.8%;--token-color:#1889d4" aria-label="Lowercase l, match to uppercase L"></button>
+        <button class="token" type="button" data-letter="p" style="left:29.3%;top:92.5%;--token-color:#ef2944" aria-label="Lowercase p, match to uppercase P"></button>
+        <button class="token" type="button" data-letter="o" style="left:49.2%;top:92.5%;--token-color:#f1bd22" aria-label="Lowercase o, match to uppercase O"></button>
+        <button class="token" type="button" data-letter="k" style="left:68.8%;top:92.5%;--token-color:#f18a28" aria-label="Lowercase k, match to uppercase K"></button>
+      </div>
+      <div class="game-layer landscape-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="k" data-lowercase="k" data-art-x="142" data-art-y="203" style="--token-color:#ef2944" aria-label="Match lowercase k to uppercase K"></button>
+        <button class="target" type="button" data-letter="l" data-lowercase="l" data-art-x="282" data-art-y="203" style="--token-color:#f18a28" aria-label="Match lowercase l to uppercase L"></button>
+        <button class="target" type="button" data-letter="m" data-lowercase="m" data-art-x="433" data-art-y="203" style="--token-color:#39a84a" aria-label="Match lowercase m to uppercase M"></button>
+        <button class="target" type="button" data-letter="n" data-lowercase="n" data-art-x="575" data-art-y="203" style="--token-color:#8b3acb" aria-label="Match lowercase n to uppercase N"></button>
+        <button class="target" type="button" data-letter="o" data-lowercase="o" data-art-x="726" data-art-y="203" style="--token-color:#1889d4" aria-label="Match lowercase o to uppercase O"></button>
+        <button class="target" type="button" data-letter="p" data-lowercase="p" data-art-x="835" data-art-y="203" style="--token-color:#f1bd22" aria-label="Match lowercase p to uppercase P"></button>
+        <button class="token" type="button" data-letter="m" data-art-x="200" data-art-y="320" style="--token-color:#39a84a" aria-label="Lowercase m, match to uppercase M"></button>
+        <button class="token" type="button" data-letter="n" data-art-x="310" data-art-y="320" style="--token-color:#8b3acb" aria-label="Lowercase n, match to uppercase N"></button>
+        <button class="token" type="button" data-letter="l" data-art-x="410" data-art-y="320" style="--token-color:#1889d4" aria-label="Lowercase l, match to uppercase L"></button>
+        <button class="token" type="button" data-letter="p" data-art-x="520" data-art-y="320" style="--token-color:#ef2944" aria-label="Lowercase p, match to uppercase P"></button>
+        <button class="token" type="button" data-letter="o" data-art-x="620" data-art-y="320" style="--token-color:#f1bd22" aria-label="Lowercase o, match to uppercase O"></button>
+        <button class="token" type="button" data-letter="k" data-art-x="730" data-art-y="320" style="--token-color:#f18a28" aria-label="Lowercase k, match to uppercase K"></button>
+      </div>
+    </figure>
+  </main>
+  <div class="game-status" id="game-status" role="status" aria-live="polite"></div>
+  <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""></a>
+  <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home"><img src="assets/home-button.png" alt="" width="512" height="512" decoding="async"></a>
+  <button class="next-activity" type="button" disabled>Next</button>
+  <script>
+    (() => {
+      const art = document.getElementById('page-art');
+      const stage = document.getElementById('artboard');
+      const status = document.getElementById('game-status');
+      const orientation = window.matchMedia('(orientation: landscape)');
+      const allTokens = [...document.querySelectorAll('.token')];
+      const allTargets = [...document.querySelectorAll('.target')];
+      const activeLayer = () => document.querySelector(orientation.matches ? '.landscape-controls' : '.portrait-controls');
+      const activeTokens = () => [...activeLayer().querySelectorAll('.token')];
+      const matchedLetters = new Set();
+      let selectedLetter = null;
+      let drag = null;
+      let statusTimer;
+      function addStarFrame(control) {
+        const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
+        frame.setAttribute('aria-hidden', 'true');
+        const star = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        star.setAttribute('points', '50,5 61,30 95,31 70,54 79,89 50,70 21,89 30,54 5,31 39,30');
+        frame.append(star); control.append(frame);
+      }
+      [...allTokens, ...allTargets].forEach(addStarFrame);
+      const clips = {
+        correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
+        wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
+      };
+      Object.values(clips).flat().forEach(audio => { audio.preload = 'auto'; });
+      function play(type) {
+        const choices = clips[type];
+        const audio = choices[Math.floor(Math.random() * choices.length)];
+        audio.pause(); audio.currentTime = 0; audio.play().catch(() => {});
+      }
+      function announce(message) {
+        status.textContent = message; status.classList.add('show'); clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => status.classList.remove('show'), 1800);
+      }
+      function layoutLandscapeControls() {
+        if (!art.naturalWidth || !art.naturalHeight) return;
+        const imageRect = art.getBoundingClientRect(), stageRect = stage.getBoundingClientRect();
+        if (!imageRect.width || !imageRect.height || !stageRect.width || !stageRect.height) return;
+        document.querySelectorAll('.landscape-controls [data-art-x][data-art-y]').forEach(control => {
+          const x = Number(control.dataset.artX) / art.naturalWidth * imageRect.width + imageRect.left - stageRect.left;
+          const y = Number(control.dataset.artY) / art.naturalHeight * imageRect.height + imageRect.top - stageRect.top;
+          control.style.left = `${x / stageRect.width * 100}%`; control.style.top = `${y / stageRect.height * 100}%`;
+        });
+      }
+      function scheduleLayout() { requestAnimationFrame(() => requestAnimationFrame(layoutLandscapeControls)); }
+      function refresh() {
+        const layer = activeLayer();
+        allTokens.forEach(token => {
+          const used = matchedLetters.has(token.dataset.letter);
+          token.classList.toggle('used', used);
+          token.classList.toggle('selected', !used && layer.contains(token) && token.dataset.letter === selectedLetter);
+          if (used) token.setAttribute('aria-label', `Lowercase ${token.dataset.letter}, matched`);
+        });
+        allTargets.forEach(target => {
+          const matched = matchedLetters.has(target.dataset.letter);
+          target.classList.toggle('matched', matched);
+          if (matched) target.setAttribute('aria-label', `Uppercase ${target.dataset.letter.toUpperCase()} matched with lowercase ${target.dataset.letter}`);
+        });
+      }
+      function select(token) {
+        if (matchedLetters.has(token.dataset.letter)) return;
+        selectedLetter = token.dataset.letter; refresh();
+        announce(`Selected lowercase ${selectedLetter}. Match it to uppercase ${selectedLetter.toUpperCase()}.`);
+      }
+      function match(letter, target) {
+        if (!activeTokens().some(token => token.dataset.letter === letter) || !target || matchedLetters.has(letter)) return;
+        if (letter !== target.dataset.letter) {
+          play('wrong'); target.classList.add('wrong'); setTimeout(() => target.classList.remove('wrong'), 360);
+          announce('Try a different matching letter.'); return;
+        }
+        matchedLetters.add(letter); selectedLetter = null; refresh(); play('correct');
+        announce(matchedLetters.size === 6 ? 'Wonderful! You matched all six letters!' : `Great match! ${matchedLetters.size} of 6 letters matched.`);
+      }
+      allTokens.forEach(token => {
+        token.addEventListener('click', () => select(token));
+        token.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || matchedLetters.has(token.dataset.letter)) return;
+          event.preventDefault(); select(token);
+          drag = { letter: token.dataset.letter, color: getComputedStyle(token).getPropertyValue('--token-color'), x: event.clientX, y: event.clientY, ghost: null };
+        });
+      });
+      document.addEventListener('pointermove', event => {
+        if (!drag) return;
+        if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
+          drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
+          const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
+          const star = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          star.setAttribute('points', '50,5 61,30 95,31 70,54 79,89 50,70 21,89 30,54 5,31 39,30');
+          frame.append(star); drag.ghost.append(frame);
+          const letter = document.createElement('span'); letter.textContent = drag.letter; drag.ghost.append(letter);
+          drag.ghost.style.setProperty('--token-color', drag.color);
+          document.body.append(drag.ghost);
+        }
+        if (drag.ghost) { drag.ghost.style.left = `${event.clientX}px`; drag.ghost.style.top = `${event.clientY}px`; }
+      }, { passive: false });
+      document.addEventListener('pointerup', event => {
+        if (!drag) return;
+        const current = drag; drag = null;
+        if (current.ghost) { current.ghost.remove(); const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.target'); if (hit && activeLayer().contains(hit)) match(current.letter, hit); }
+      });
+      allTargets.forEach(target => target.addEventListener('click', () => {
+        if (!activeLayer().contains(target)) return;
+        if (!selectedLetter) { announce('Choose a lowercase letter first.'); return; }
+        match(selectedLetter, target);
+      }));
+      orientation.addEventListener('change', () => { drag?.ghost?.remove(); drag = null; refresh(); scheduleLayout(); });
+      new ResizeObserver(scheduleLayout).observe(stage);
+      art.addEventListener('load', scheduleLayout);
+      window.addEventListener('orientationchange', scheduleLayout, { passive: true });
+      window.addEventListener('resize', scheduleLayout, { passive: true });
+      window.visualViewport?.addEventListener('resize', scheduleLayout, { passive: true });
+      if (art.complete) scheduleLayout();
+      refresh();
+    })();
+  </script>
+</body>
+</html>
