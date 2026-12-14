@@ -22,15 +22,15 @@
     .target { width: 19%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected, .token.used { clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: #fff; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); }
-    .token.selected { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffb000); }
-    .token.selected::before, .token.used::before { content: ""; position: absolute; inset: 7%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
+    .token.selected { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--token-color)); }
+    .token.selected::before, .token.used::before { content: ""; position: absolute; inset: 4.5%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
     .token.selected::after, .token.used::after { content: attr(data-letter); position: relative; z-index: 1; color: #fff; font: 1000 clamp(28px, 5vw, 52px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .token.used { cursor: default; }
     .target.matched { background: #fff; border: 0; border-radius: 0; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); }
-    .target.matched::before { content: ""; position: absolute; inset: 7%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
+    .target.matched::before { content: ""; position: absolute; inset: 4.5%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
     .target.matched::after { content: attr(data-lowercase); position: relative; z-index: 1; color: white; font: 1000 clamp(28px, 5vw, 54px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: #fff; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); pointer-events: none; transform: translate(-50%, -50%); }
-    .drag-ghost::before { content: ""; position: absolute; inset: 7%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
+    .drag-ghost::before { content: ""; position: absolute; inset: 4.5%; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: var(--token-color); }
     .drag-ghost span { position: relative; z-index: 1; color: #fff; font: 1000 clamp(24px, 5vw, 42px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
     @media (orientation: landscape) {
