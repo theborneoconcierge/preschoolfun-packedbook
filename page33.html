@@ -18,13 +18,13 @@
       .landscape-controls { display: block; }
     }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    .token { width: 18%; aspect-ratio: 1; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: linear-gradient(145deg, #fff1a8 0%, #ffd34d 48%, #f5a928 100%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #693c1970); }
+    .token { width: 18%; aspect-ratio: 1; border-radius: 50%; }
     .target { width: 19%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
-    .token.selected { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 6px #ffb000; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #ffb000); }
-    .token::after { content: attr(data-letter); color: var(--token-color); font: 1000 clamp(28px, 5vw, 52px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 1px 2px #fff, 0 2px 3px #3338; }
-    .token.used { background: var(--token-color); cursor: default; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); }
-    .token.used::after { content: "✓"; color: #fff; font: 1000 clamp(22px, 4.5vw, 48px)/1 system-ui, sans-serif; text-shadow: 0 2px 3px #3338; }
+    .token.selected { clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); background: linear-gradient(145deg, #fff1a8 0%, #ffd34d 48%, #f5a928 100%); filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffb000); }
+    .token.selected::after { content: attr(data-letter); color: var(--token-color); font: 1000 clamp(28px, 5vw, 52px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 1px 2px #fff, 0 2px 3px #3338; }
+    .token.used { background: transparent; cursor: default; box-shadow: none; }
+    .token.used::after { content: ""; }
     .target.matched { background: var(--token-color); border: 0; border-radius: 0; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); }
     .target.matched::after { content: attr(data-lowercase); color: white; font: 1000 clamp(28px, 5vw, 54px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
@@ -156,7 +156,7 @@
         if (!drag) return;
         if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
           drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
-          drag.ghost.textContent = drag.letter; drag.ghost.style.cssText = `position:fixed;z-index:10;left:${event.clientX}px;top:${event.clientY}px;width:clamp(48px,10vw,80px);aspect-ratio:1;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:${drag.color};color:white;font:1000 42px/1 'Trebuchet MS',sans-serif;box-shadow:0 5px 14px #133d3280;pointer-events:none;transform:translate(-50%,-50%)`;
+          drag.ghost.textContent = drag.letter; drag.ghost.style.cssText = `position:fixed;z-index:10;left:${event.clientX}px;top:${event.clientY}px;width:clamp(48px,10vw,80px);aspect-ratio:1;clip-path:polygon(50% 0%,61% 30%,95% 31%,70% 54%,79% 89%,50% 70%,21% 89%,30% 54%,5% 31%,39% 30%);display:grid;place-items:center;background:linear-gradient(145deg,#fff1a8 0%,#ffd34d 48%,#f5a928 100%);color:${drag.color};font:1000 42px/1 'Trebuchet MS',sans-serif;text-shadow:0 1px 2px #fff,0 2px 3px #3338;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 2px 4px #693c1980);pointer-events:none;transform:translate(-50%,-50%)`;
           document.body.append(drag.ghost);
         }
         if (drag.ghost) { drag.ghost.style.left = `${event.clientX}px`; drag.ghost.style.top = `${event.clientY}px`; }
