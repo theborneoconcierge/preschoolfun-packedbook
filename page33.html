@@ -18,8 +18,8 @@
       .landscape-controls { display: block; }
     }
     .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    .token { width: 18%; aspect-ratio: 1; border-radius: 50%; }
-    .target { width: 19%; aspect-ratio: 1; border-radius: 50%; }
+    .token { width: 16.2%; aspect-ratio: 1; border-radius: 50%; }
+    .target { width: 17.1%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
     .token.used { cursor: default; background: var(--token-color); clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 2px 3px #254a3c80); }
@@ -42,11 +42,11 @@
     .drag-ghost span { position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 26px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
     @media (orientation: landscape) {
-      .landscape-controls .target { width: 10.2%; }
-      .landscape-controls .token { width: 10%; }
+      .landscape-controls .target { width: 9.18%; }
+      .landscape-controls .token { width: 9%; }
     }
     @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
-      .portrait-controls .target.matched, .portrait-controls .token.used { width: 13%; }
+      .portrait-controls .target.matched, .portrait-controls .token.used { width: 11.7%; }
     }
     .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
     .game-status.show { opacity: 1; }
