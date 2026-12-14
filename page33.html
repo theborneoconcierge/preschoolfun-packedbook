@@ -24,7 +24,7 @@
     .token.selected { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 6px #ffb000; }
     .token.used { background: var(--token-color); cursor: default; box-shadow: inset 0 0 0 4px #fff; }
     .token.used::after { content: "✓"; color: #fff; font: 1000 clamp(22px, 4.5vw, 48px)/1 system-ui, sans-serif; text-shadow: 0 2px 3px #3338; }
-    .target.matched { background: var(--token-color); border: 4px solid white; box-shadow: 0 2px 7px #254a3c80; }
+    .target.matched { background: var(--token-color); border: 0; border-radius: 0; clip-path: polygon(50% 0%, 61% 30%, 95% 31%, 70% 54%, 79% 89%, 50% 70%, 21% 89%, 30% 54%, 5% 31%, 39% 30%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #254a3c80); }
     .target.matched::after { content: attr(data-lowercase); color: white; font: 1000 clamp(28px, 5vw, 54px)/1 "Trebuchet MS", sans-serif; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
     @media (orientation: landscape) {
@@ -47,8 +47,8 @@
   <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game, G through J">
     <figure class="full-viewport-art" id="artboard">
       <picture>
-        <source media="(orientation: landscape)" srcset="MobilePortraitPage32(4).jpg">
-        <img id="page-art" src="MobilePortraitPage32(3).jpg" alt="Find My Partner: match lowercase g, h, i, and j to uppercase G, H, I, and J on the seaside board." draggable="false">
+        <source media="(orientation: landscape)" srcset="MobileLandscapePage33.jpg">
+        <img id="page-art" src="MobilePortraitPage33.jpg" alt="Find My Partner: match lowercase g, h, i, and j to uppercase G, H, I, and J on the seaside board." draggable="false">
       </picture>
       <div class="game-layer portrait-controls" aria-label="Letter matching controls">
         <button class="target" type="button" data-letter="g" data-lowercase="g" style="left:16.8%;top:54.8%;--token-color:#39a84a" aria-label="Match lowercase g to uppercase G"></button>
