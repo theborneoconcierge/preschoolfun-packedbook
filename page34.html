@@ -25,11 +25,11 @@
     .token.used { cursor: default; background: var(--token-color); clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .token.used::after { content: attr(data-letter); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .portrait-controls .token.selected[data-letter="m"], .portrait-controls .token.used[data-letter="m"] { transform: translate(calc(-50% - 1mm), -50%); }
-    .portrait-controls .token.selected[data-letter="n"], .portrait-controls .token.used[data-letter="n"] { transform: translate(calc(-50% + 3mm), -50%); }
-    .portrait-controls .token.selected[data-letter="l"], .portrait-controls .token.used[data-letter="l"] { transform: translate(calc(-50% + 6mm), -50%); }
-    .portrait-controls .token.selected[data-letter="p"], .portrait-controls .token.used[data-letter="p"] { transform: translate(calc(-50% - 4mm), calc(-50% - 1mm)); }
+    .portrait-controls .token.selected[data-letter="n"], .portrait-controls .token.used[data-letter="n"] { transform: translate(calc(-50% + 1mm), -50%); }
+    .portrait-controls .token.selected[data-letter="l"], .portrait-controls .token.used[data-letter="l"] { transform: translate(calc(-50% + 3mm), -50%); }
+    .portrait-controls .token.selected[data-letter="p"], .portrait-controls .token.used[data-letter="p"] { transform: translate(calc(-50% - 1mm), -50%); }
     .portrait-controls .token.selected[data-letter="o"], .portrait-controls .token.used[data-letter="o"] { transform: translate(calc(-50% + 1mm), calc(-50% - 1mm)); }
-    .portrait-controls .token.selected[data-letter="k"], .portrait-controls .token.used[data-letter="k"] { transform: translate(calc(-50% + 7mm), calc(-50% - 1mm)); }
+    .portrait-controls .token.selected[data-letter="k"], .portrait-controls .token.used[data-letter="k"] { transform: translate(calc(-50% + 4mm), -50%); }
     .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .target.matched::after { content: attr(data-lowercase); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .token.used::after, .target.matched::after { transform: translateY(-.12em); }
