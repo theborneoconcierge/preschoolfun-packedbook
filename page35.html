@@ -63,6 +63,16 @@
     @media (orientation: landscape) and (pointer: coarse) {
       .landscape-controls .target.matched { width: 8.73642%; }
       .landscape-controls .token.used { width: 8.56251%; }
+      .landscape-controls .target.matched[data-letter="q"],
+      .landscape-controls .target.matched[data-letter="r"],
+      .landscape-controls .target.matched[data-letter="s"],
+      .landscape-controls .target.matched[data-letter="t"] { transform: translate(-50%, calc(-50% + 1mm)); }
+      .landscape-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - .5mm), calc(-50% + 1mm)); }
+      .landscape-controls .token.used[data-letter="q"],
+      .landscape-controls .token.used[data-letter="s"],
+      .landscape-controls .token.used[data-letter="t"],
+      .landscape-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 1mm), -50%); }
+      .landscape-controls .token.used[data-letter="r"] { transform: translate(calc(-50% + 1mm), -50%); }
     }
     .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
     .game-status.show { opacity: 1; }
