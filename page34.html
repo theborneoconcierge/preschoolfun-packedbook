@@ -53,6 +53,18 @@
     }
     @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
       .portrait-controls .target.matched, .portrait-controls .token.used { width: 11.7%; }
+      .portrait-controls .target[data-letter="k"] { left: 23.8% !important; top: 55.7% !important; }
+      .portrait-controls .target[data-letter="l"] { left: 49.8% !important; top: 55.4% !important; }
+      .portrait-controls .target[data-letter="m"] { left: 76.4% !important; top: 55.4% !important; }
+      .portrait-controls .target[data-letter="n"] { left: 23.8% !important; top: 69.2% !important; }
+      .portrait-controls .target[data-letter="o"] { left: 49.8% !important; top: 69.2% !important; }
+      .portrait-controls .target[data-letter="p"] { left: 76.4% !important; top: 69% !important; }
+      .portrait-controls .token[data-letter="m"] { left: 30.5% !important; }
+      .portrait-controls .token[data-letter="n"] { left: 49.8% !important; }
+      .portrait-controls .token[data-letter="l"] { left: 71.3% !important; }
+      .portrait-controls .token[data-letter="p"] { left: 26% !important; }
+      .portrait-controls .token[data-letter="o"] { left: 49.8% !important; }
+      .portrait-controls .token[data-letter="k"] { left: 72.2% !important; }
     }
     .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
     .game-status.show { opacity: 1; }
