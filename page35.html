@@ -22,16 +22,16 @@
     .target { width: 17.1%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
-    .token.used { cursor: default; background: var(--token-color); clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .token.used { cursor: default; background: var(--token-color); clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .token.used::after { content: attr(data-letter); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
-    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#flower-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .target.matched::after { content: attr(data-lowercase); position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 28px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .token.used::after, .target.matched::after { transform: translateY(-.12em); }
     .target.matched { margin-top: -0.5mm; }
     .tile-frame { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; color: var(--token-color); opacity: 0; pointer-events: none; }
     .tile-frame path { fill: none; stroke: #fff; stroke-width: 2mm; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .token.selected .tile-frame, .token.used .tile-frame, .target.matched .tile-frame { opacity: 1; }
-    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; background: var(--token-color); clip-path: url(#flower-clip); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(48px, 10vw, 80px); aspect-ratio: 1; background: var(--token-color); clip-path: url(#paw-clip); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
     .drag-ghost .tile-frame { opacity: 1; }
     .drag-ghost span { position: relative; z-index: 1; color: #fff; font: 1000 clamp(16px, 3vw, 26px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
@@ -46,13 +46,13 @@
     .game-status.show { opacity: 1; }
     .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); }
     .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
-    .next-activity { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 16px; border: 2px solid #fff; border-radius: 999px; background: #c9a0e8; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); font: 800 15px/1 system-ui, sans-serif; opacity: 1; cursor: not-allowed; }
+    .next-activity { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 16px; border: 2px solid #fff; border-radius: 999px; background: #f3a6c8; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); font: 800 15px/1 system-ui, sans-serif; opacity: 1; cursor: not-allowed; }
     .next-activity:focus-visible, .sea-map-control:focus-visible { outline: 3px solid #173f9a; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
-  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><clipPath id="flower-clip" clipPathUnits="objectBoundingBox"><path d="M.50 .06 C.62 .06 .67 .16 .64 .27 C.75 .18 .90 .22 .95 .34 C1 .46 .90 .54 .77 .55 C.90 .62 .90 .78 .79 .86 C.68 .94 .55 .86 .50 .74 C.45 .88 .30 .93 .19 .84 C.08 .75 .12 .60 .24 .53 C.10 .53 .02 .41 .07 .29 C.12 .17 .27 .15 .38 .27 C.35 .15 .40 .06 .50 .06 Z"/></clipPath></defs></svg>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><clipPath id="paw-clip" clipPathUnits="objectBoundingBox"><path d="M.50 .93 C.39 .93 .25 .86 .22 .75 C.19 .65 .27 .56 .38 .54 C.34 .45 .36 .36 .44 .34 C.48 .33 .50 .38 .50 .43 C.50 .38 .52 .33 .56 .34 C.64 .36 .66 .45 .62 .54 C.73 .56 .81 .65 .78 .75 C.75 .86 .61 .93 .50 .93 Z M.20 .52 C.12 .52 .08 .45 .09 .36 C.10 .26 .15 .20 .22 .22 C.29 .24 .32 .33 .29 .42 C.27 .49 .24 .52 .20 .52 Z M.36 .37 C.29 .37 .25 .29 .27 .20 C.29 .11 .34 .06 .40 .08 C.46 .10 .48 .19 .45 .28 C.43 .34 .40 .37 .36 .37 Z M.64 .37 C.60 .37 .57 .34 .55 .28 C.52 .19 .54 .10 .60 .08 C.66 .06 .71 .11 .73 .20 C.75 .29 .71 .37 .64 .37 Z M.80 .52 C.76 .52 .73 .49 .71 .42 C.68 .33 .71 .24 .78 .22 C.85 .20 .90 .26 .91 .36 C.92 .45 .88 .52 .80 .52 Z"/></clipPath></defs></svg>
   <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game, Q through U">
     <figure class="full-viewport-art" id="artboard">
       <picture>
@@ -102,16 +102,16 @@
       let selectedLetter = null;
       let drag = null;
       let statusTimer;
-      const flowerOutline = 'M50 6 C62 6 67 16 64 27 C75 18 90 22 95 34 C100 46 90 54 77 55 C90 62 90 78 79 86 C68 94 55 86 50 74 C45 88 30 93 19 84 C8 75 12 60 24 53 C10 53 2 41 7 29 C12 17 27 15 38 27 C35 15 40 6 50 6 Z';
-      function addFlowerFrame(control) {
+      const pawOutline = 'M50 93 C39 93 25 86 22 75 C19 65 27 56 38 54 C34 45 36 36 44 34 C48 33 50 38 50 43 C50 38 52 33 56 34 C64 36 66 45 62 54 C73 56 81 65 78 75 C75 86 61 93 50 93 Z M20 52 C12 52 8 45 9 36 C10 26 15 20 22 22 C29 24 32 33 29 42 C27 49 24 52 20 52 Z M36 37 C29 37 25 29 27 20 C29 11 34 6 40 8 C46 10 48 19 45 28 C43 34 40 37 36 37 Z M64 37 C60 37 57 34 55 28 C52 19 54 10 60 8 C66 6 71 11 73 20 C75 29 71 37 64 37 Z M80 52 C76 52 73 49 71 42 C68 33 71 24 78 22 C85 20 90 26 91 36 C92 45 88 52 80 52 Z';
+      function addPawFrame(control) {
         const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
         frame.setAttribute('aria-hidden', 'true');
-        const flower = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        flower.setAttribute('d', flowerOutline);
-        frame.append(flower); control.append(frame);
+        const paw = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        paw.setAttribute('d', pawOutline);
+        frame.append(paw); control.append(frame);
       }
-      [...allTokens, ...allTargets].forEach(addFlowerFrame);
+      [...allTokens, ...allTargets].forEach(addPawFrame);
       const clips = {
         correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
         wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
@@ -179,9 +179,9 @@
           drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
           const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
           frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
-          const flower = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          flower.setAttribute('d', flowerOutline);
-          frame.append(flower); drag.ghost.append(frame);
+          const paw = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          paw.setAttribute('d', pawOutline);
+          frame.append(paw); drag.ghost.append(frame);
           const letter = document.createElement('span'); letter.textContent = drag.letter; drag.ghost.append(letter);
           drag.ghost.style.setProperty('--token-color', drag.color);
           document.body.append(drag.ghost);
@@ -210,6 +210,7 @@
   </script>
 </body>
 </html>
+
 
 
 
