@@ -65,6 +65,8 @@
       .portrait-controls .token[data-letter="p"] { left: 26% !important; }
       .portrait-controls .token[data-letter="o"] { left: 49.8% !important; }
       .portrait-controls .token[data-letter="k"] { left: 72.2% !important; }
+      .portrait-controls .token.selected[data-letter="p"], .portrait-controls .token.used[data-letter="p"] { transform: translate(calc(-50% + 1mm), -50%); }
+      .portrait-controls .token.selected[data-letter="k"], .portrait-controls .token.used[data-letter="k"] { transform: translate(calc(-50% + 2mm), -50%); }
     }
     .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
     .game-status.show { opacity: 1; }
