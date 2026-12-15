@@ -23,6 +23,7 @@
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
     @media (orientation: portrait) and (pointer: coarse) {
+      .portrait-controls .target.matched { width: 17.493%; }
       .token.selected[data-letter="q"] { transform: translate(calc(-50% + 2mm), calc(-50% - 3mm)); }
       .token.selected[data-letter="r"] { transform: translate(-50%, calc(-50% - 4mm)); }
       .token.selected[data-letter="s"] { transform: translate(calc(-50% - 2mm), calc(-50% - 4mm)); }
