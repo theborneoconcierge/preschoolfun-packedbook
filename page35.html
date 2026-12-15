@@ -22,6 +22,13 @@
     .target { width: 18.81%; aspect-ratio: 1; border-radius: 50%; }
     .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
     .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
+    @media (orientation: portrait) and (pointer: coarse) {
+      .token.selected[data-letter="q"] { transform: translate(calc(-50% + 1mm), calc(-50% - 2mm)); }
+      .token.selected[data-letter="r"] { transform: translate(-50%, calc(-50% - 2mm)); }
+      .token.selected[data-letter="s"] { transform: translate(calc(-50% - 2mm), calc(-50% - 2mm)); }
+      .token.selected[data-letter="t"] { transform: translate(calc(-50% + 2mm), calc(-50% - 2mm)); }
+      .token.selected[data-letter="u"] { transform: translate(calc(-50% - 2mm), calc(-50% - 2mm)); }
+    }
     .token.used { cursor: default; background: var(--token-color); clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .token.used::after { content: attr(data-letter); position: absolute; z-index: 1; left: 50%; top: 69%; transform: translate(-50%, -50%); color: #fff; font: 1000 clamp(18px, 3.3vw, 31px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
     .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
