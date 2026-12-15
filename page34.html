@@ -51,6 +51,9 @@
       .landscape-controls .target { width: 8.54%; }
       .landscape-controls .token { width: 8.37%; }
     }
+    @media (orientation: landscape) and (pointer: coarse) and (min-width: 1000px) {
+      .landscape-controls .target.matched { transform: translate(-50%, calc(-50% + 1mm)); }
+    }
     @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
       .portrait-controls .target.matched, .portrait-controls .token.used { width: 11.7%; }
       .portrait-controls .target[data-letter="k"] { left: 23.8% !important; top: 55.7% !important; }
