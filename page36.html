@@ -151,6 +151,11 @@
       .landscape-controls .target.matched { width: 9.4%; transform: translate(-50%, -50%); scale: 1; }
       .landscape-controls .token.used { width: 9.7%; scale: 1; }
     }
+    @media (orientation: portrait) and (pointer: coarse) and (max-width: 599px) {
+      .portrait-controls .token:not(.used)[data-letter="y"],
+      .portrait-controls .token:not(.used)[data-letter="v"],
+      .portrait-controls .token:not(.used)[data-letter="z"] { transform: translate(-50%, calc(-50% - 2mm)); }
+    }
   </style>
 </head>
 <body>
