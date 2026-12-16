@@ -6,30 +6,7 @@
   <meta name="theme-color" content="#52c0ef">
   <link rel="stylesheet" href="site-skeleton.css">
   <script src="home-button.js" defer></script>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      const updateVisibleViewport = () => {
-        const viewport = window.visualViewport;
-        root.style.setProperty('--visible-vw', (viewport?.width || root.clientWidth || window.innerWidth) + 'px');
-        root.style.setProperty('--visible-vh', (viewport?.height || root.clientHeight || window.innerHeight) + 'px');
-      };
-      const refreshVisibleViewport = () => {
-        updateVisibleViewport();
-        requestAnimationFrame(updateVisibleViewport);
-        [80, 240, 600].forEach(delay => window.setTimeout(updateVisibleViewport, delay));
-      };
-      refreshVisibleViewport();
-      window.addEventListener('resize', refreshVisibleViewport, { passive: true });
-      window.visualViewport?.addEventListener('resize', refreshVisibleViewport, { passive: true });
-      window.visualViewport?.addEventListener('scroll', refreshVisibleViewport, { passive: true });
-      window.addEventListener('orientationchange', refreshVisibleViewport, { passive: true });
-      window.addEventListener('pageshow', refreshVisibleViewport, { passive: true });
-      window.screen.orientation?.addEventListener?.('change', refreshVisibleViewport);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshVisibleViewport(); }, { passive: true });
-      window.matchMedia('(orientation: portrait)').addEventListener?.('change', refreshVisibleViewport);
-    })();
-  </script>
+  <script src="viewport-fit.js"></script>
   <title>Letter Detectives | Preschool Fun</title>
   <style>
     * { box-sizing: border-box; }
@@ -124,7 +101,7 @@
   </style>
 </head>
 <body>
-  <main class="game app-viewport" aria-label="Letter Detectives matching game">
+  <main class="game app-viewport viewport-aware" aria-label="Letter Detectives matching game">
     <figure class="full-viewport-art" aria-label="Tap a letter, then tap the picture that starts with it">
       <picture>
         <source media="(pointer: coarse) and (orientation: landscape) and (max-height: 600px)" srcset="LetterDetectiveMobileLandscape.png">
@@ -160,6 +137,7 @@
     <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""><span class="visually-hidden">Back to Afri’s Adventure Map</span></a>
     <div class="message" id="message" role="status" aria-live="polite">Tap a letter, then find its picture!</div>
     <audio id="music" src="page2-background-music.mp3" loop preload="auto"></audio>
+    <audio id="next-focus-audio" src="Next01.mp3" preload="auto"></audio>
   </main>
   <script>
     const letters = [...document.querySelectorAll('.letter')];
@@ -167,9 +145,15 @@
     const message = document.getElementById('message');
     const music = document.getElementById('music');
     const musicToggle = document.getElementById('musicToggle');
+    const nextActivity = document.querySelector('.next-activity');
+    const nextFocusAudio = document.getElementById('next-focus-audio');
     let selected = null;
     let messageTimer;
     let audioContext;
+    nextActivity.addEventListener('focus', () => {
+      nextFocusAudio.currentTime = 0;
+      nextFocusAudio.play().catch(() => {});
+    });
     const feedbackSounds = {
       correct: [
         new Audio('Letter_Detective_Correct_5_seconds.mp3'),
