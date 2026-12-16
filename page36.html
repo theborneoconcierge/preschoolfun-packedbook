@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#168bc2">
+  <link rel="stylesheet" href="site-skeleton.css">
+  <script src="home-button.js" defer></script>
+  <script src="viewport-fit.js"></script>
+  <title>Find My Partner: V–Z | Preschool Fun-packed Book</title>
+  <style>
+    html, body { min-width: 0; width: 100%; height: 100%; margin: 0; overflow: hidden; background: #168bc2; }
+    .app-viewport { background: #168bc2; }
+    .game-layer { position: absolute; inset: 0; }
+    .landscape-controls { display: none; }
+    @media (orientation: landscape) {
+      .portrait-controls { display: none; }
+      .landscape-controls { display: block; }
+    }
+    .token, .target { position: absolute; z-index: 1; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: transparent; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    .token { width: 17.82%; aspect-ratio: 1; border-radius: 50%; }
+    .target { width: 18.81%; aspect-ratio: 1; border-radius: 50%; }
+    .token:focus-visible, .target:focus-visible { outline: 4px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 5px #155bb0; }
+    .token.selected { filter: drop-shadow(0 0 6px var(--token-color)); }
+    @media (orientation: portrait) and (pointer: coarse) {
+      .portrait-controls .target.matched { width: 17.493%; }
+      .portrait-controls .token.used { width: 19.0674%; }
+      .portrait-controls .target.matched[data-letter="q"] { transform: translate(-50%, calc(-50% + 1mm)); }
+      .portrait-controls .target.matched[data-letter="r"] { transform: translate(calc(-50% + 1mm), calc(-50% + 1mm)); }
+      .portrait-controls .target.matched[data-letter="s"] { transform: translate(calc(-50% + 1mm), calc(-50% + 1mm)); }
+      .portrait-controls .target.matched[data-letter="t"] { transform: translate(calc(-50% - 1.5mm), calc(-50% + 4mm)); }
+      .portrait-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - .5mm), calc(-50% + 4mm)); }
+      .portrait-controls .token.used[data-letter="q"] { transform: translate(calc(-50% + 2mm), calc(-50% - 3mm)); }
+      .portrait-controls .token.used[data-letter="r"] { transform: translate(-50%, calc(-50% - 3mm)); }
+      .portrait-controls .token.used[data-letter="s"] { transform: translate(calc(-50% - 2mm), calc(-50% - 3mm)); }
+      .portrait-controls .token.used[data-letter="t"] { transform: translate(calc(-50% + 2mm), calc(-50% - 2mm)); }
+      .portrait-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 2mm), calc(-50% - 2mm)); }
+      .token.selected[data-letter="q"] { transform: translate(calc(-50% + 2mm), calc(-50% - 3mm)); }
+      .token.selected[data-letter="r"] { transform: translate(-50%, calc(-50% - 4mm)); }
+      .token.selected[data-letter="s"] { transform: translate(calc(-50% - 2mm), calc(-50% - 4mm)); }
+      .token.selected[data-letter="t"] { transform: translate(calc(-50% + 2mm), calc(-50% - 2mm)); }
+      .token.selected[data-letter="u"] { transform: translate(calc(-50% - 3mm), calc(-50% - 2mm)); }
+    }
+    @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
+      .portrait-controls .target.matched, .portrait-controls .token.used { scale: .8649; }
+      .portrait-controls .target.matched[data-letter="q"] { transform: translate(calc(-50% - 1mm), -50%); }
+      .portrait-controls .target.matched[data-letter="r"] { transform: translate(calc(-50% - .8mm), -50%); }
+      .portrait-controls .target.matched[data-letter="s"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .portrait-controls .target.matched[data-letter="t"] { transform: translate(calc(-50% - 5.3mm), calc(-50% + 3.3mm)); }
+      .portrait-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - 2.8mm), calc(-50% + 2.8mm)); }
+      .portrait-controls .token.used[data-letter="q"] { transform: translate(-50%, calc(-50% - 6.5mm)); }
+      .portrait-controls .token.used[data-letter="r"] { transform: translate(calc(-50% - 2.3mm), calc(-50% - 6.5mm)); }
+      .portrait-controls .token.used[data-letter="s"] { transform: translate(calc(-50% - 4.5mm), calc(-50% - 6.5mm)); }
+      .portrait-controls .token.used[data-letter="t"] { transform: translate(calc(-50% + .5mm), calc(-50% - 4.5mm)); }
+      .portrait-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 7mm), calc(-50% - 4.5mm)); }
+    }
+    .token.used { cursor: default; background: var(--token-color); clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .token.used::after { content: attr(data-letter); position: absolute; z-index: 1; left: 50%; top: 69%; transform: translate(-50%, -50%); color: #fff; font: 1000 clamp(18px, 3.3vw, 31px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .target.matched { background: var(--token-color); border: 0; box-shadow: none; clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .target.matched::after { content: attr(data-lowercase); position: absolute; z-index: 1; left: 50%; top: 69%; transform: translate(-50%, -50%); color: #fff; font: 1000 clamp(18px, 3.3vw, 31px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .target.matched { margin-top: -0.5mm; }
+    .tile-frame { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; color: var(--token-color); opacity: 0; pointer-events: none; }
+    .tile-frame path { fill: none; stroke: #fff; stroke-width: 2mm; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .token.selected .tile-frame, .token.used .tile-frame, .target.matched .tile-frame { opacity: 1; }
+    .drag-ghost { position: fixed; z-index: 10; display: grid; place-items: center; width: clamp(53px, 11vw, 88px); aspect-ratio: 1; background: var(--token-color); clip-path: url(#paw-clip); pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 3px #254a3c80); }
+    .drag-ghost .tile-frame { opacity: 1; }
+    .drag-ghost span { position: relative; z-index: 1; transform: translateY(.55em); color: #fff; font: 1000 clamp(18px, 3.3vw, 29px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
+    .target.wrong { outline: 4px solid #ef3340; outline-offset: 2px; }
+    @media (orientation: landscape) {
+      .landscape-controls .target { width: 9.394%; }
+      .landscape-controls .token { width: 9.207%; }
+    }
+    @media (orientation: landscape) and (pointer: coarse) and (min-width: 1000px) {
+      .landscape-controls .target.matched { transform: translate(-50%, calc(-50% + 1mm)); }
+    }
+    @media (orientation: landscape) and (pointer: coarse) {
+      .landscape-controls .target.matched { width: 8.73642%; }
+      .landscape-controls .token.used { width: 8.56251%; }
+      .landscape-controls .target.matched[data-letter="q"],
+      .landscape-controls .target.matched[data-letter="r"],
+      .landscape-controls .target.matched[data-letter="s"],
+      .landscape-controls .target.matched[data-letter="t"] { transform: translate(-50%, calc(-50% + 1mm)); }
+      .landscape-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - .5mm), calc(-50% + 1mm)); }
+      .landscape-controls .token.used[data-letter="q"],
+      .landscape-controls .token.used[data-letter="s"],
+      .landscape-controls .token.used[data-letter="t"],
+      .landscape-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 1mm), -50%); }
+      .landscape-controls .token.used[data-letter="r"] { transform: translate(calc(-50% + 1mm), -50%); }
+    }
+    @media (orientation: landscape) and (pointer: coarse) and (min-width: 1000px) {
+      .landscape-controls .target.matched { scale: .93; }
+      .landscape-controls .target.matched[data-letter="q"],
+      .landscape-controls .target.matched[data-letter="r"],
+      .landscape-controls .target.matched[data-letter="s"] { transform: translate(calc(-50% - .3mm), calc(-50% + 6.5mm)); }
+      .landscape-controls .target.matched[data-letter="t"] { transform: translate(-50%, calc(-50% + 6.5mm)); }
+      .landscape-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - 1mm), calc(-50% + 6.5mm)); }
+      .landscape-controls .token.selected[data-letter="t"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .landscape-controls .token.selected[data-letter="r"] { transform: translate(calc(-50% + .5mm), -50%); }
+      .landscape-controls .token.selected[data-letter="s"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .landscape-controls .token.selected[data-letter="u"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .landscape-controls .token.selected[data-letter="q"] { transform: translate(calc(-50% - 1mm), -50%); }
+    }
+    .game-status { position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(90vw, 32rem); border: 2px solid white; border-radius: 999px; padding: .65rem 1rem; background: #176b2c; color: white; font: 800 clamp(14px, 2vw, 18px)/1.2 system-ui, sans-serif; text-align: center; box-shadow: 0 3px 12px #173d2d70; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+    .game-status.show { opacity: 1; }
+    .sea-map-control { position: fixed; left: max(.75rem, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: block; width: clamp(2.5rem, 4.5vw, 3.5rem); aspect-ratio: 1; overflow: hidden; border: 3px solid #fff; border-radius: 1rem; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); }
+    .sea-map-control img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
+    .next-activity { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 1002; display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 16px; border: 2px solid #fff; border-radius: 999px; background: #6edbd3; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 35%); font: 800 15px/1 system-ui, sans-serif; opacity: 1; cursor: not-allowed; }
+    .next-activity:focus-visible, .sea-map-control:focus-visible { outline: 3px solid #173f9a; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><clipPath id="paw-clip" clipPathUnits="objectBoundingBox"><path d="M.50 .93 C.39 .93 .25 .86 .22 .75 C.19 .65 .27 .56 .38 .54 C.34 .45 .36 .36 .44 .34 C.48 .33 .50 .38 .50 .43 C.50 .38 .52 .33 .56 .34 C.64 .36 .66 .45 .62 .54 C.73 .56 .81 .65 .78 .75 C.75 .86 .61 .93 .50 .93 Z M.20 .52 C.12 .52 .08 .45 .09 .36 C.10 .26 .15 .20 .22 .22 C.29 .24 .32 .33 .29 .42 C.27 .49 .24 .52 .20 .52 Z M.36 .37 C.29 .37 .25 .29 .27 .20 C.29 .11 .34 .06 .40 .08 C.46 .10 .48 .19 .45 .28 C.43 .34 .40 .37 .36 .37 Z M.64 .37 C.60 .37 .57 .34 .55 .28 C.52 .19 .54 .10 .60 .08 C.66 .06 .71 .11 .73 .20 C.75 .29 .71 .37 .64 .37 Z M.80 .52 C.76 .52 .73 .49 .71 .42 C.68 .33 .71 .24 .78 .22 C.85 .20 .90 .26 .91 .36 C.92 .45 .88 .52 .80 .52 Z"/></clipPath></defs></svg>
+  <main class="app-viewport viewport-aware" aria-label="Find My Partner letter matching game, V through Z">
+    <figure class="full-viewport-art" id="artboard">
+      <picture>
+        <source media="(orientation: landscape)" srcset="MobileLandscapePage36.jpg">
+        <img id="page-art" src="MobilePortraitPage36.jpg" alt="Find My Partner: match lowercase v, w, x, y, and z to uppercase V, W, X, Y, and Z on the woodland night board." draggable="false">
+      </picture>
+      <div class="game-layer portrait-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="v" data-lowercase="v" style="left:13.8%;top:63.9%;--token-color:#8b3acb" aria-label="Match lowercase v to uppercase V"></button>
+        <button class="target" type="button" data-letter="w" data-lowercase="w" style="left:33.5%;top:63.9%;--token-color:#1889d4" aria-label="Match lowercase w to uppercase W"></button>
+        <button class="target" type="button" data-letter="x" data-lowercase="x" style="left:50.4%;top:63.9%;--token-color:#ef2944" aria-label="Match lowercase x to uppercase X"></button>
+        <button class="target" type="button" data-letter="y" data-lowercase="y" style="left:70%;top:63.9%;--token-color:#f18a28" aria-label="Match lowercase y to uppercase Y"></button>
+        <button class="target" type="button" data-letter="z" data-lowercase="z" style="left:86.8%;top:63.9%;--token-color:#39a84a" aria-label="Match lowercase z to uppercase Z"></button>
+        <button class="token" type="button" data-letter="y" style="left:23.9%;top:81.1%;--token-color:#f18a28" aria-label="Lowercase y, match to uppercase Y"></button>
+        <button class="token" type="button" data-letter="v" style="left:49.8%;top:81.1%;--token-color:#8b3acb" aria-label="Lowercase v, match to uppercase V"></button>
+        <button class="token" type="button" data-letter="z" style="left:74.9%;top:81.1%;--token-color:#39a84a" aria-label="Lowercase z, match to uppercase Z"></button>
+        <button class="token" type="button" data-letter="w" style="left:36.8%;top:88.8%;--token-color:#1889d4" aria-label="Lowercase w, match to uppercase W"></button>
+        <button class="token" type="button" data-letter="x" style="left:61.8%;top:88.8%;--token-color:#ef2944" aria-label="Lowercase x, match to uppercase X"></button>
+      </div>
+      <div class="game-layer landscape-controls" aria-label="Letter matching controls">
+        <button class="target" type="button" data-letter="v" data-lowercase="v" data-art-x="320" data-art-y="235" style="--token-color:#8b3acb" aria-label="Match lowercase v to uppercase V"></button>
+        <button class="target" type="button" data-letter="w" data-lowercase="w" data-art-x="403" data-art-y="235" style="--token-color:#1889d4" aria-label="Match lowercase w to uppercase W"></button>
+        <button class="target" type="button" data-letter="x" data-lowercase="x" data-art-x="510" data-art-y="235" style="--token-color:#ef2944" aria-label="Match lowercase x to uppercase X"></button>
+        <button class="target" type="button" data-letter="y" data-lowercase="y" data-art-x="610" data-art-y="235" style="--token-color:#f18a28" aria-label="Match lowercase y to uppercase Y"></button>
+        <button class="target" type="button" data-letter="z" data-lowercase="z" data-art-x="703" data-art-y="235" style="--token-color:#39a84a" aria-label="Match lowercase z to uppercase Z"></button>
+        <button class="token" type="button" data-letter="y" data-art-x="275" data-art-y="350" style="--token-color:#f18a28" aria-label="Lowercase y, match to uppercase Y"></button>
+        <button class="token" type="button" data-letter="v" data-art-x="375" data-art-y="350" style="--token-color:#8b3acb" aria-label="Lowercase v, match to uppercase V"></button>
+        <button class="token" type="button" data-letter="z" data-art-x="482" data-art-y="350" style="--token-color:#39a84a" aria-label="Lowercase z, match to uppercase Z"></button>
+        <button class="token" type="button" data-letter="w" data-art-x="591" data-art-y="350" style="--token-color:#1889d4" aria-label="Lowercase w, match to uppercase W"></button>
+        <button class="token" type="button" data-letter="x" data-art-x="692" data-art-y="350" style="--token-color:#ef2944" aria-label="Lowercase x, match to uppercase X"></button>
+      </div>    </figure>
+  </main>
+  <div class="game-status" id="game-status" role="status" aria-live="polite"></div>
+  <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""></a>
+  <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home"><img src="assets/home-button.png" alt="" width="512" height="512" decoding="async"></a>
+  <button class="next-activity" type="button" disabled>Next</button>
+  <script>
+    (() => {
+      const art = document.getElementById('page-art');
+      const stage = document.getElementById('artboard');
+      const status = document.getElementById('game-status');
+      const orientation = window.matchMedia('(orientation: landscape)');
+      const allTokens = [...document.querySelectorAll('.token')];
+      const allTargets = [...document.querySelectorAll('.target')];
+      const activeLayer = () => document.querySelector(orientation.matches ? '.landscape-controls' : '.portrait-controls');
+      const activeTokens = () => [...activeLayer().querySelectorAll('.token')];
+      const matchedLetters = new Set();
+      let selectedLetter = null;
+      let drag = null;
+      let statusTimer;
+      const pawOutline = 'M50 93 C39 93 25 86 22 75 C19 65 27 56 38 54 C34 45 36 36 44 34 C48 33 50 38 50 43 C50 38 52 33 56 34 C64 36 66 45 62 54 C73 56 81 65 78 75 C75 86 61 93 50 93 Z M20 52 C12 52 8 45 9 36 C10 26 15 20 22 22 C29 24 32 33 29 42 C27 49 24 52 20 52 Z M36 37 C29 37 25 29 27 20 C29 11 34 6 40 8 C46 10 48 19 45 28 C43 34 40 37 36 37 Z M64 37 C60 37 57 34 55 28 C52 19 54 10 60 8 C66 6 71 11 73 20 C75 29 71 37 64 37 Z M80 52 C76 52 73 49 71 42 C68 33 71 24 78 22 C85 20 90 26 91 36 C92 45 88 52 80 52 Z';
+      function addPawFrame(control) {
+        const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
+        frame.setAttribute('aria-hidden', 'true');
+        const paw = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        paw.setAttribute('d', pawOutline);
+        frame.append(paw); control.append(frame);
+      }
+      [...allTokens, ...allTargets].forEach(addPawFrame);
+      const clips = {
+        correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
+        wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
+      };
+      const celebrationFiles = ['Celebrate1.mp3', 'Celebrate2.mp3', 'Celebrate3.mp3'];
+      const celebrationSounds = celebrationFiles.map(src => new Audio(src));
+      celebrationSounds.forEach(audio => { audio.preload = 'auto'; });
+      function playCompletionCelebration() {
+        let previous = null;
+        try { previous = sessionStorage.getItem('findMyPartnerLastCelebration'); } catch {}
+        const options = celebrationSounds.filter((_, index) => celebrationFiles[index] !== previous);
+        const audio = options[Math.floor(Math.random() * options.length)];
+        audio.pause(); audio.currentTime = 0;
+        audio.play().then(() => { try { sessionStorage.setItem('findMyPartnerLastCelebration', celebrationFiles[celebrationSounds.indexOf(audio)]); } catch {} }).catch(() => {});
+      }
+      Object.values(clips).flat().forEach(audio => { audio.preload = 'auto'; });
+      function play(type) {
+        const choices = clips[type];
+        const audio = choices[Math.floor(Math.random() * choices.length)];
+        audio.pause(); audio.currentTime = 0; audio.play().catch(() => {});
+      }
+      function announce(message) {
+        status.textContent = message; status.classList.add('show'); clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => status.classList.remove('show'), 1800);
+      }
+      function layoutLandscapeControls() {
+        if (!art.naturalWidth || !art.naturalHeight) return;
+        const imageRect = art.getBoundingClientRect(), stageRect = stage.getBoundingClientRect();
+        if (!imageRect.width || !imageRect.height || !stageRect.width || !stageRect.height) return;
+        document.querySelectorAll('.landscape-controls [data-art-x][data-art-y]').forEach(control => {
+          const x = Number(control.dataset.artX) / art.naturalWidth * imageRect.width + imageRect.left - stageRect.left;
+          const y = Number(control.dataset.artY) / art.naturalHeight * imageRect.height + imageRect.top - stageRect.top;
+          control.style.left = `${x / stageRect.width * 100}%`; control.style.top = `${y / stageRect.height * 100}%`;
+        });
+      }
+      function scheduleLayout() { requestAnimationFrame(() => requestAnimationFrame(layoutLandscapeControls)); }
+      function refresh() {
+        const layer = activeLayer();
+        allTokens.forEach(token => {
+          const used = matchedLetters.has(token.dataset.letter);
+          token.classList.toggle('used', used);
+          token.classList.toggle('selected', !used && layer.contains(token) && token.dataset.letter === selectedLetter);
+          if (used) token.setAttribute('aria-label', `Lowercase ${token.dataset.letter}, matched`);
+        });
+        allTargets.forEach(target => {
+          const matched = matchedLetters.has(target.dataset.letter);
+          target.classList.toggle('matched', matched);
+          if (matched) target.setAttribute('aria-label', `Uppercase ${target.dataset.letter.toUpperCase()} matched with lowercase ${target.dataset.letter}`);
+        });
+      }
+      function select(token) {
+        if (matchedLetters.has(token.dataset.letter)) return;
+        selectedLetter = token.dataset.letter; refresh();
+        announce(`Selected lowercase ${selectedLetter}. Match it to uppercase ${selectedLetter.toUpperCase()}.`);
+      }
+      function match(letter, target) {
+        if (!activeTokens().some(token => token.dataset.letter === letter) || !target || matchedLetters.has(letter)) return;
+        if (letter !== target.dataset.letter) {
+          play('wrong'); target.classList.add('wrong'); setTimeout(() => target.classList.remove('wrong'), 360);
+          announce('Try a different matching letter.'); return;
+        }
+        matchedLetters.add(letter); selectedLetter = null; refresh();
+        if (matchedLetters.size === 5) playCompletionCelebration(); else play('correct');
+        announce(matchedLetters.size === 5 ? 'Wonderful! You matched all five letters!' : `Great match! ${matchedLetters.size} of 5 letters matched.`);
+      }
+      allTokens.forEach(token => {
+        token.addEventListener('click', () => select(token));
+        token.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || matchedLetters.has(token.dataset.letter)) return;
+          event.preventDefault(); select(token);
+          drag = { letter: token.dataset.letter, color: getComputedStyle(token).getPropertyValue('--token-color'), x: event.clientX, y: event.clientY, ghost: null };
+        });
+      });
+      document.addEventListener('pointermove', event => {
+        if (!drag) return;
+        if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
+          drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
+          const frame = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          frame.setAttribute('class', 'tile-frame'); frame.setAttribute('viewBox', '0 0 100 100');
+          const paw = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          paw.setAttribute('d', pawOutline);
+          frame.append(paw); drag.ghost.append(frame);
+          const letter = document.createElement('span'); letter.textContent = drag.letter; drag.ghost.append(letter);
+          drag.ghost.style.setProperty('--token-color', drag.color);
+          document.body.append(drag.ghost);
+        }
+        if (drag.ghost) { drag.ghost.style.left = `${event.clientX}px`; drag.ghost.style.top = `${event.clientY}px`; }
+      }, { passive: false });
+      document.addEventListener('pointerup', event => {
+        if (!drag) return;
+        const current = drag; drag = null;
+        if (current.ghost) { current.ghost.remove(); const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.target'); if (hit && activeLayer().contains(hit)) match(current.letter, hit); }
+      });
+      allTargets.forEach(target => target.addEventListener('click', () => {
+        if (!activeLayer().contains(target)) return;
+        if (!selectedLetter) { announce('Choose a lowercase letter first.'); return; }
+        match(selectedLetter, target);
+      }));
+      orientation.addEventListener('change', () => { drag?.ghost?.remove(); drag = null; refresh(); scheduleLayout(); });
+      new ResizeObserver(scheduleLayout).observe(stage);
+      art.addEventListener('load', scheduleLayout);
+      window.addEventListener('orientationchange', scheduleLayout, { passive: true });
+      window.addEventListener('resize', scheduleLayout, { passive: true });
+      window.visualViewport?.addEventListener('resize', scheduleLayout, { passive: true });
+      if (art.complete) scheduleLayout();
+      refresh();
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
