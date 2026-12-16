@@ -152,11 +152,11 @@
       .landscape-controls .token.used { width: 9.7%; scale: 1; }
     }
     @media (orientation: portrait) and (pointer: coarse) {
-      .portrait-controls .token.selected[data-letter="y"],
-      .portrait-controls .token.selected[data-letter="v"],
-      .portrait-controls .token.selected[data-letter="z"],
-      .portrait-controls .token.selected[data-letter="w"],
-      .portrait-controls .token.selected[data-letter="x"] { transform: translate(-50%, calc(-50% - 3mm)); }
+      .portrait-controls .token:not(.used)[data-letter="y"],
+      .portrait-controls .token:not(.used)[data-letter="v"],
+      .portrait-controls .token:not(.used)[data-letter="z"],
+      .portrait-controls .token:not(.used)[data-letter="w"],
+      .portrait-controls .token:not(.used)[data-letter="x"] { transform: translate(-50%, calc(-50% - 3mm)); }
     }
   </style>
 </head>
