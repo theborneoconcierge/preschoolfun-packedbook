@@ -117,6 +117,17 @@
         correct: ['correct sound.mp3', 'correct sound2.mp3', 'correct sound3.mp3'].map(src => new Audio(src)),
         wrong: ['wrong sound.mp3', 'wrong sound 2.mp3'].map(src => new Audio(src))
       };
+      const celebrationFiles = ['Celebrate1.mp3', 'Celebrate2.mp3', 'Celebrate3.mp3'];
+      const celebrationSounds = celebrationFiles.map(src => new Audio(src));
+      celebrationSounds.forEach(audio => { audio.preload = 'auto'; });
+      function playCompletionCelebration() {
+        let previous = null;
+        try { previous = sessionStorage.getItem('findMyPartnerLastCelebration'); } catch {}
+        const options = celebrationSounds.filter((_, index) => celebrationFiles[index] !== previous);
+        const audio = options[Math.floor(Math.random() * options.length)];
+        audio.pause(); audio.currentTime = 0;
+        audio.play().then(() => { try { sessionStorage.setItem('findMyPartnerLastCelebration', celebrationFiles[celebrationSounds.indexOf(audio)]); } catch {} }).catch(() => {});
+      }
       Object.values(clips).flat().forEach(audio => { audio.preload = 'auto'; });
       function play(type) {
         const choices = clips[type];
@@ -163,7 +174,8 @@
           play('wrong'); target.classList.add('wrong'); setTimeout(() => target.classList.remove('wrong'), 360);
           announce('Try a different matching letter.'); return;
         }
-        matchedLetters.add(letter); selectedLetter = null; refresh(); play('correct');
+        matchedLetters.add(letter); selectedLetter = null; refresh();
+        if (matchedLetters.size === 4) playCompletionCelebration(); else play('correct');
         announce(matchedLetters.size === 4 ? 'Wonderful! You matched all four letters!' : `Great match! ${matchedLetters.size} of 4 letters matched.`);
       }
       allTokens.forEach(token => {
