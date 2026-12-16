@@ -167,6 +167,18 @@
       .portrait-controls .token.used[data-letter="w"],
       .portrait-controls .token.used[data-letter="x"] { transform: translate(-50%, calc(-50% - .5mm)); }
     }
+    @media (orientation: landscape) and (pointer: coarse) and (max-width: 999px) {
+      .landscape-controls .target.matched[data-letter="v"],
+      .landscape-controls .token.used[data-letter="v"] { transform: translate(calc(-50% - .3mm), calc(-50% + 3mm)); }
+      .landscape-controls .target.matched[data-letter="w"],
+      .landscape-controls .token.used[data-letter="w"] { transform: translate(calc(-50% + 1mm), calc(-50% + 3mm)); }
+      .landscape-controls .target.matched[data-letter="x"],
+      .landscape-controls .token.used[data-letter="x"] { transform: translate(-50%, calc(-50% + 3mm)); }
+      .landscape-controls .target.matched[data-letter="y"],
+      .landscape-controls .token.used[data-letter="y"] { transform: translate(calc(-50% - .3mm), calc(-50% + 3mm)); }
+      .landscape-controls .target.matched[data-letter="z"],
+      .landscape-controls .token.used[data-letter="z"] { transform: translate(-50%, calc(-50% + 3mm)); }
+    }
   </style>
 </head>
 <body>
