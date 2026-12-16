@@ -43,16 +43,16 @@
     }
     @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
       .portrait-controls .target.matched, .portrait-controls .token.used { scale: .8649; }
-      .portrait-controls .target.matched[data-letter="q"] { transform: translate(calc(-50% - .5mm), -50%); }
-      .portrait-controls .target.matched[data-letter="r"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .portrait-controls .target.matched[data-letter="q"] { transform: translate(calc(-50% - 1mm), -50%); }
+      .portrait-controls .target.matched[data-letter="r"] { transform: translate(calc(-50% - .8mm), -50%); }
       .portrait-controls .target.matched[data-letter="s"] { transform: translate(calc(-50% - .5mm), -50%); }
-      .portrait-controls .target.matched[data-letter="t"] { transform: translate(calc(-50% - 3mm), calc(-50% + 1mm)); }
-      .portrait-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - 1mm), -50%); }
-      .portrait-controls .token.used[data-letter="q"] { transform: translate(-50%, calc(-50% - 3mm)); }
-      .portrait-controls .token.used[data-letter="r"] { transform: translate(calc(-50% - 1mm), calc(-50% - 3mm)); }
-      .portrait-controls .token.used[data-letter="s"] { transform: translate(calc(-50% - 2.5mm), calc(-50% - 3mm)); }
-      .portrait-controls .token.used[data-letter="t"] { transform: translate(calc(-50% + .5mm), calc(-50% - 1.5mm)); }
-      .portrait-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 4mm), calc(-50% - 1.5mm)); }
+      .portrait-controls .target.matched[data-letter="t"] { transform: translate(calc(-50% - 4mm), calc(-50% + 2mm)); }
+      .portrait-controls .target.matched[data-letter="u"] { transform: translate(calc(-50% - 1.5mm), calc(-50% + 1.5mm)); }
+      .portrait-controls .token.used[data-letter="q"] { transform: translate(-50%, calc(-50% - 4.5mm)); }
+      .portrait-controls .token.used[data-letter="r"] { transform: translate(calc(-50% - 1.5mm), calc(-50% - 4.5mm)); }
+      .portrait-controls .token.used[data-letter="s"] { transform: translate(calc(-50% - 3.5mm), calc(-50% - 4.5mm)); }
+      .portrait-controls .token.used[data-letter="t"] { transform: translate(calc(-50% + .5mm), calc(-50% - 3mm)); }
+      .portrait-controls .token.used[data-letter="u"] { transform: translate(calc(-50% - 5mm), calc(-50% - 3mm)); }
     }
     .token.used { cursor: default; background: var(--token-color); clip-path: url(#paw-clip); filter: drop-shadow(0 2px 3px #254a3c80); }
     .token.used::after { content: attr(data-letter); position: absolute; z-index: 1; left: 50%; top: 69%; transform: translate(-50%, -50%); color: #fff; font: 1000 clamp(18px, 3.3vw, 31px)/1 "Trebuchet MS", sans-serif; text-align: center; text-shadow: 0 2px 3px #3338; }
