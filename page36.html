@@ -153,6 +153,13 @@
       .portrait-controls .token:not(.used)[data-letter="y"] { transform: translate(calc(-50% + 1mm), calc(-50% - 1.5mm)); }
       .portrait-controls .token:not(.used)[data-letter="v"],
       .portrait-controls .token:not(.used)[data-letter="z"] { transform: translate(-50%, calc(-50% - 1.5mm)); }
+    }    @media (orientation: portrait) and (pointer: coarse) and (min-width: 600px) {
+      .portrait-controls .target.matched[data-letter="w"],
+      .portrait-controls .target.matched[data-letter="y"] { transform: translate(calc(-50% - .5mm), -50%); }
+      .portrait-controls .target.matched[data-letter="z"] { transform: translate(calc(-50% + .5mm), -50%); }
+      .portrait-controls .token.used[data-letter="y"] { transform: translate(calc(-50% + .3mm), calc(-50% - 1mm)); }
+      .portrait-controls .token.used[data-letter="v"] { transform: translate(-50%, calc(-50% - 1mm)); }
+      .portrait-controls .token.used[data-letter="z"] { transform: translate(calc(-50% + .3mm), calc(-50% - 1mm)); }
     }
   </style>
 </head>
