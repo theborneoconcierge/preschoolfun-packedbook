@@ -125,6 +125,39 @@
   <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""></a>
   <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home"><img src="assets/home-button.png" alt="" width="512" height="512" decoding="async"></a>
   <a class="next-activity" href="page35.html" aria-label="Next activity: Find My Partner, Q through U">Next</a>
+  <audio id="next-activity-audio" src="Next05.mp3" preload="auto"></audio>
+  <script>
+    (() => {
+      const next = document.querySelector('.next-activity');
+      const sound = document.getElementById('next-activity-audio');
+      let navigationPending = false;
+      let navigationTimer;
+
+      function playNextSound() {
+        sound.currentTime = 0;
+        return sound.play();
+      }
+
+      next.addEventListener('focus', () => { playNextSound().catch(() => {}); });
+      next.addEventListener('click', event => {
+        event.preventDefault();
+        if (navigationPending) return;
+        navigationPending = true;
+        const destination = next.href;
+        const navigate = () => { window.location.href = destination; };
+        const finish = () => {
+          clearTimeout(navigationTimer);
+          sound.removeEventListener('ended', finish);
+          navigate();
+        };
+        sound.addEventListener('ended', finish, { once: true });
+        navigationTimer = setTimeout(finish, 6000);
+        if (sound.paused || sound.ended) {
+          playNextSound().catch(finish);
+        }
+      });
+    })();
+  </script>
   <script>
     (() => {
       const art = document.getElementById('page-art');
