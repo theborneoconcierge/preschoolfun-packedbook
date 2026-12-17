@@ -117,6 +117,7 @@
     <img src="assets/home-button.png" alt="" width="512" height="512" decoding="async">
   </a>
   <a class="next-activity" href="page32.html" aria-label="Next activity: Find My Partner">Next</a>
+  <audio id="next-activity-audio" src="Next02.mp3" preload="auto"></audio>
   <div class="celebration" id="celebration" aria-hidden="true">
     <canvas id="fireworks" aria-hidden="true"></canvas>
   </div>
@@ -126,6 +127,38 @@
   <audio id="wrong-sound-2" src="Letter Detective Wrong 2.mp3" preload="auto"></audio>
   <audio id="wrong-sound-3" src="Letter Detective Wrong 3.mp3" preload="auto"></audio>
   <audio id="completion-sound" src="GoodJobImSoProudOfYou.mp3" preload="auto"></audio>
+  <script>
+    (() => {
+      const next = document.querySelector('.next-activity');
+      const sound = document.getElementById('next-activity-audio');
+      let navigationPending = false;
+      let navigationTimer;
+
+      function playNextSound() {
+        sound.currentTime = 0;
+        return sound.play();
+      }
+
+      next.addEventListener('focus', () => { playNextSound().catch(() => {}); });
+      next.addEventListener('click', event => {
+        event.preventDefault();
+        if (navigationPending) return;
+        navigationPending = true;
+        const destination = next.href;
+        const navigate = () => { window.location.href = destination; };
+        const finish = () => {
+          clearTimeout(navigationTimer);
+          sound.removeEventListener('ended', finish);
+          navigate();
+        };
+        sound.addEventListener('ended', finish, { once: true });
+        navigationTimer = setTimeout(finish, 6000);
+        if (sound.paused || sound.ended) {
+          playNextSound().catch(finish);
+        }
+      });
+    })();
+  </script>
   <script>
     (() => {
       const art = document.getElementById('game-art');
