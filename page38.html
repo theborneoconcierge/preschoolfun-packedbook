@@ -14,6 +14,8 @@
     .sea-map-control{position:fixed;left:max(.75rem,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom));z-index:1002;display:block;width:clamp(2.5rem,4.5vw,3.5rem);aspect-ratio:1;overflow:hidden;border:3px solid #fff;border-radius:1rem;background:#fff;box-shadow:0 3px 12px #0005}
     .sea-map-control img{display:block;width:100%;height:100%;object-fit:cover;object-position:52% center}
     .home-button{z-index:1002}
+    .next-activity{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:1002;display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:0 16px;border:2px solid #fff;border-radius:999px;background:#795548;color:#fff;box-shadow:0 3px 12px #0005;font:800 15px/1 system-ui,sans-serif;cursor:pointer}
+    .next-activity:focus-visible{outline:3px solid #173f9a;outline-offset:3px}
     .sea-map-control:focus-visible{outline:3px solid #173f9a;outline-offset:3px}
   </style>
 </head>
@@ -28,5 +30,15 @@
   </main>
   <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""></a>
   <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home"><img src="assets/home-button.png" alt="" width="512" height="512" decoding="async"></a>
+  <button class="next-activity" type="button" aria-label="Next activity">Next</button>
+  <audio id="next-activity-audio" src="Next09.mp3" preload="auto"></audio>
+  <script>
+    const nextButton = document.querySelector('.next-activity');
+    const nextSound = document.getElementById('next-activity-audio');
+    nextButton.addEventListener('click', () => {
+      nextSound.currentTime = 0;
+      nextSound.play().catch(() => {});
+    });
+  </script>
 </body>
 </html>
