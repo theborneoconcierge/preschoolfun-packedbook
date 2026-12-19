@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08b9e9">
+  <link rel="stylesheet" href="site-skeleton.css">
+  <script src="home-button.js" defer></script>
+  <script src="viewport-fit.js"></script>
+  <title>Bubble Letter Tracing: D, E, F | Preschool Fun-packed Book</title>
+  <style>
+    html,body{width:100%;height:100%;min-width:0;margin:0;overflow:hidden;background:#08b9e9}
+    .app-viewport{background:#08b9e9}.full-viewport-art{position:absolute;inset:0}
+    .trace-layer{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+    .landscape{display:none}@media(orientation:landscape){.portrait{display:none}.landscape{display:block}}
+    .guide{fill:none;stroke:transparent;stroke-opacity:0;opacity:0;stroke-width:6%;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;cursor:crosshair}
+    .drawn{fill:none;stroke:#08a8e5;stroke-width:3%;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;opacity:0}
+    .stroke.done .drawn,.stroke.active .drawn{opacity:.9}
+    .stroke.complete .guide{pointer-events:none}.stroke.complete .drawn{opacity:.9!important}
+    .game-status{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(90vw,32rem);border:2px solid #fff;border-radius:999px;padding:.65rem 1rem;background:#176b2c;color:#fff;font:800 clamp(14px,2vw,18px)/1.2 system-ui,sans-serif;text-align:center;box-shadow:0 3px 12px #173d2d70;opacity:0;transition:opacity .18s;pointer-events:none}.game-status.show{opacity:1}
+    .sea-map-control{position:fixed;left:max(.75rem,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom));z-index:1002;display:block;width:clamp(2.5rem,4.5vw,3.5rem);aspect-ratio:1;overflow:hidden;border:3px solid #fff;border-radius:1rem;background:#fff;box-shadow:0 3px 12px #0005}.sea-map-control img{display:block;width:100%;height:100%;object-fit:cover;object-position:52% center}
+    .home-button{z-index:1002}.next-activity{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:1002;display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:0 16px;border:2px solid #fff;border-radius:999px;background:#000;color:#fff;box-shadow:0 3px 12px #0005;font:800 15px/1 system-ui,sans-serif;cursor:pointer}
+    .next-activity:focus-visible,.sea-map-control:focus-visible{outline:3px solid #173f9a;outline-offset:3px}
+    .burst{display:none;pointer-events:none;z-index:2}.burst.portrait{display:block}@media(orientation:landscape){.burst.portrait{display:none}.burst.landscape{display:block}}
+    .burst circle{opacity:0;fill:#08b9e9;stroke:#b9faff;stroke-width:9;filter:drop-shadow(0 0 18px #fff);transform-box:fill-box;transform-origin:center}
+    #artboard.bursting .burst circle{animation:bubble-burst .65s ease-out both}
+    #artboard.bursting .burst circle:nth-child(2){animation-delay:.1s}#artboard.bursting .burst circle:nth-child(3){animation-delay:.2s}
+    @keyframes bubble-burst{0%{opacity:0;transform:scale(.1)}35%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.5)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="app-viewport viewport-aware" aria-label="Trace uppercase letters D, E, and F">
+    <figure class="full-viewport-art" id="artboard">
+      <picture><source id="page-art-landscape" media="(orientation: landscape)" srcset="MobileLandscapePage39.png"><img id="page-art" src="MobilePortraitPage39.png" alt="Trace the numbered strokes of uppercase D, E, and F inside shiny bubbles, with a happy kitten and sun." draggable="false"></picture>
+      <svg class="trace-layer portrait" viewBox="0 0 1000 2162" role="group" aria-label="Trace D, E, and F">
+        <g class="stroke" data-letter="D"><path class="guide" d="M385 260 L385 565 M385 260 C700 225 715 360 715 410 C715 495 650 565 385 565"/><path class="drawn"/><title>Trace D in two strokes</title></g>
+        <g class="stroke" data-letter="E"><path class="guide" d="M385 760 L385 1050 M385 760 L690 760 M385 905 L635 905 M385 1050 L690 1050"/><path class="drawn"/><title>Trace E in four strokes</title></g>
+        <g class="stroke" data-letter="F"><path class="guide" d="M385 1245 L385 1535 M385 1245 L690 1245 M385 1390 L635 1390"/><path class="drawn"/><title>Trace F in three strokes</title></g>
+      </svg>
+      <svg class="trace-layer landscape" viewBox="0 0 2394 1000" role="group" aria-label="Trace D, E, and F">
+        <g class="stroke" data-letter="D"><path class="guide" d="M585 180 L585 580 M585 180 C850 145 900 300 900 380 C900 500 800 580 585 580"/><path class="drawn"/><title>Trace D in two strokes</title></g>
+        <g class="stroke" data-letter="E"><path class="guide" d="M1110 180 L1110 580 M1110 180 L1430 180 M1110 380 L1370 380 M1110 580 L1430 580"/><path class="drawn"/><title>Trace E in four strokes</title></g>
+        <g class="stroke" data-letter="F"><path class="guide" d="M1775 180 L1775 580 M1775 180 L2095 180 M1775 380 L2035 380"/><path class="drawn"/><title>Trace F in three strokes</title></g>
+      </svg>
+      <svg class="trace-layer burst portrait" viewBox="0 0 1000 2162" aria-hidden="true"><circle cx="500" cy="405" r="285"/><circle cx="500" cy="850" r="285"/><circle cx="500" cy="1330" r="300"/></svg>
+      <svg class="trace-layer burst landscape" viewBox="0 0 2394 1000" aria-hidden="true"><circle cx="500" cy="360" r="300"/><circle cx="1160" cy="320" r="300"/><circle cx="1820" cy="320" r="320"/></svg>
+    </figure>
+  </main>
+  <div class="game-status" id="game-status" role="status" aria-live="polite"></div>
+  <a class="sea-map-control" href="early-literacy-adventure-map.html" aria-label="Back to Afri’s Adventure Map" title="Back to Afri’s Adventure Map"><img src="assets/afris_colorful_adventure_map.png" alt=""></a>
+  <a class="home-button" href="page2.html" aria-label="Home: Afri’s nine panels" title="Home"><img src="assets/home-button.png" alt="" width="512" height="512" decoding="async"></a>
+  <button class="next-activity" type="button" aria-label="Next activity">Next</button>
+  <audio id="next-activity-audio" src="Next10.mp3" preload="auto"></audio>
+  <audio id="completion-audio" src="yes2.mp3" preload="auto"></audio>
+  <audio id="tracing-background-music" src="preschool_tracing_background_music.mp3" loop preload="auto"></audio>
+  <script>
+    (()=>{
+      const status=document.getElementById('game-status');let timer;let navigationStarted=false;let musicStarted=false;
+      const music=document.getElementById('tracing-background-music');const completionAudio=document.getElementById('completion-audio');
+      const startMusic=()=>{if(musicStarted)return;musicStarted=true;music.play().catch(()=>{musicStarted=false})};
+      document.addEventListener('pointerdown',startMusic,{once:true});
+      const say=message=>{status.textContent=message;status.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>status.classList.remove('show'),2200)};
+      document.querySelectorAll('.trace-layer:not(.burst)').forEach(layer=>{
+        let active=null,activePath=null,points=[];
+        const finish=()=>{if(!active)return;const g=active;active=null;g.classList.remove('active');if(points.length<2){activePath?.remove();activePath=null;points=[];return}g.classList.add('done');const letter=g.dataset.letter;const total={D:2,E:4,F:3}[letter];const done=Number(g.dataset.done||0)+1;g.dataset.done=done;activePath=null;points=[];if(done>=total){g.classList.add('complete');say(`Great tracing! You finished ${letter}.`);if(!navigationStarted&&layer.querySelectorAll('.stroke.complete').length===3){navigationStarted=true;status.textContent='Amazing tracing! All three bubbles popped!';status.classList.add('show');document.getElementById('artboard').classList.add('bursting');music.pause();completionAudio.currentTime=0;completionAudio.play().catch(()=>{});setTimeout(()=>{document.getElementById('page-art').src='MobilePortraitPage39Complete.png';document.getElementById('page-art-landscape').srcset='MobileLandscapePage39Complete.png';document.getElementById('artboard').classList.remove('bursting')},850);setTimeout(()=>{window.location.href='page40.html'},2500)}}else say(`Nice stroke! ${letter}: ${done} of ${total}.`)};
+        layer.querySelectorAll('.stroke').forEach(g=>g.querySelector('.guide').addEventListener('pointerdown',e=>{if(g.classList.contains('complete'))return;e.preventDefault();active=g;points=[];activePath=document.createElementNS('http://www.w3.org/2000/svg','path');activePath.setAttribute('class','drawn');g.append(activePath);g.classList.add('active');layer.setPointerCapture(e.pointerId);const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(layer.getScreenCTM().inverse());points.push(`M${p.x.toFixed(1)} ${p.y.toFixed(1)}`)}));
+        layer.addEventListener('pointermove',e=>{if(!active)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(layer.getScreenCTM().inverse());points.push(`L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);activePath.setAttribute('d',points.join(' '));activePath.style.opacity='.9'});
+        layer.addEventListener('pointerup',finish);layer.addEventListener('pointercancel',finish);
+      });
+      const nextSound=document.getElementById('next-activity-audio');document.querySelector('.next-activity').addEventListener('click',()=>{nextSound.currentTime=0;nextSound.play().catch(()=>{});window.location.href='page40.html'});
+    })();
+  </script>
+</body>
+</html>
